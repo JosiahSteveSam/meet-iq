@@ -194,6 +194,8 @@ class ChatService:
             replay = self._replay(session_id, client_message_id, question)
             if replay is not None:
                 return replay
+            with self.c.session_factory() as session:
+                self._session_row(session, session_id)  # deleted while we waited: 404
             draft = self._answer(session_id, scope_type, scope_ids, question)
             return self._save(session_id, client_message_id, question, draft)
 

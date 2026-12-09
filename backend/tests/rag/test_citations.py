@@ -73,3 +73,9 @@ def test_json_inside_code_fence_is_accepted(evidence):
     raw = '```json\n{"answer":"A [1]","answer_status":"answered","citation_labels":["E1"]}\n```'
     _, cites = validate_answer(raw, evidence)
     assert cites[0].evidence.label == "E1"
+
+
+def test_non_ascii_digit_markers_rejected(evidence):  # review finding 4
+    raw = '{"answer":"Cut [١]","answer_status":"answered","citation_labels":["E1"]}'
+    with pytest.raises(CitationError):
+        validate_answer(raw, evidence)

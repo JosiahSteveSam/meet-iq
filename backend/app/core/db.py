@@ -11,7 +11,10 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 def make_engine(database_url: str) -> Engine:
     if database_url.startswith("sqlite:///"):
         Path(database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    # hide_parameters: DB errors would otherwise embed questions/transcripts in logged messages.
+    engine = create_engine(
+        database_url, connect_args={"check_same_thread": False}, hide_parameters=True
+    )
 
     @event.listens_for(engine, "connect")
     def _sqlite_pragmas(dbapi_connection: Any, _record: Any) -> None:

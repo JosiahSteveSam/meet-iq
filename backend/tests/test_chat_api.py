@@ -238,3 +238,28 @@ def test_question_validation(client, fake_llm):
     )
     assert bad_id.status_code == 422
     assert ask(client, str(uuid4()), "Hi?").status_code == 404
+
+
+def test_session_deleted_while_waiting_for_lock_makes_no_model_call(
+    client, container, fake_llm, monkeypatch
+):  # review finding 8
+    from contextlib import contextmanager
+
+    import app.services.chat as chat_module
+    from app.models.tables import ChatSession
+
+    add_meetings(client)
+    s = new_session(client)
+    real_lock = chat_module.session_lock
+
+    @contextmanager
+    def lock_then_delete(session_id):
+        with real_lock(session_id):
+            with container.session_factory.begin() as session:
+                session.execute(ChatSession.__table__.delete().where(ChatSession.id == session_id))
+            yield
+
+    monkeypatch.setattr(chat_module, "session_lock", lock_then_delete)
+    res = ask(client, s["id"], "What was prioritized?")
+    assert res.status_code == 404
+    assert fake_llm.calls == []

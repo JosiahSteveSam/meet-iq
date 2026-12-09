@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.rag.evidence import EvidenceItem
 
-_MARKER = re.compile(r"\[(\d+)\]")
+_MARKER = re.compile(r"\[([0-9]+)\]")  # ASCII only: "\d" would accept other scripts' digits
 _FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
 AnswerStatus = Literal["answered", "partial", "insufficient_evidence"]

@@ -59,3 +59,31 @@ def test_budget_never_cuts_a_span():
 
 def test_no_chunks_no_evidence():
     assert assemble_evidence([], [], TURNS, MEETINGS, count_words, budget=100) == []
+
+
+def test_same_title_and_date_meetings_do_not_interleave():  # review finding 6
+    meetings = {
+        "a": MeetingRef("a", "Standup", "2026-12-08"),
+        "b": MeetingRef("b", "Standup", "2026-12-08"),
+    }
+    turns = {
+        "a1": TurnRef("a1", "a", "X", 1_000, "alpha one"),
+        "a2": TurnRef("a2", "a", "X", 9_000, "alpha two"),
+        "b1": TurnRef("b1", "b", "Y", 5_000, "beta one"),
+    }
+    chunks = [chunk("cb", "b", 0.03), chunk("ca", "a", 0.02)]
+    spans = [
+        SpanRef("cb", "b1", 0, 8),
+        SpanRef("ca", "a1", 0, 9),
+        SpanRef("ca", "a2", 0, 9),
+    ]
+    items = assemble_evidence(chunks, spans, turns, meetings, count_words, budget=1000)
+    assert [i.turn_id for i in items] == ["a1", "a2", "b1"]
+
+
+def test_turn_of_vanished_meeting_is_skipped():  # review finding 3: deletion between reads
+    chunks = [chunk("c1", "stand", 0.03)]
+    turns = {**TURNS, "tx": TurnRef("tx", "gone", "Z", 1, "orphan text")}
+    spans = [SpanRef("c1", "t1", 0, 12), SpanRef("c1", "tx", 0, 6)]
+    items = assemble_evidence(chunks, spans, turns, MEETINGS, count_words, budget=1000)
+    assert [i.turn_id for i in items] == ["t1"]

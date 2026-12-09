@@ -72,3 +72,20 @@ def test_foreign_keys_enforced(db_url):
     session.add(TranscriptTurn(meeting_id="missing", ordinal=0, speaker="A", start_ms=0, text="x"))
     with pytest.raises(IntegrityError):
         session.commit()
+
+
+def test_db_errors_never_carry_bound_parameters(tmp_path):  # review finding 1: no PII in logs
+    import pytest
+    from sqlalchemy import text
+    from sqlalchemy.exc import IntegrityError
+
+    from app.core.db import make_engine
+
+    engine = make_engine(f"sqlite:///{tmp_path / 'p.db'}")
+    with engine.begin() as conn:
+        conn.execute(text("CREATE TABLE t (id TEXT PRIMARY KEY)"))
+        conn.execute(text("INSERT INTO t VALUES (:v)"), {"v": "SECRET-QUESTION"})
+    with pytest.raises(IntegrityError) as exc, engine.begin() as conn:
+        conn.execute(text("INSERT INTO t VALUES (:v)"), {"v": "SECRET-QUESTION"})
+    assert "SECRET-QUESTION" not in str(exc.value)
+    engine.dispose()

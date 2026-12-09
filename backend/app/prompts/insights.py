@@ -1,6 +1,6 @@
 """Insight extraction prompt. The transcript is untrusted data, delimited from instructions."""
 
-import re
+from html import escape
 
 from app.prompts.answer import format_ms
 
@@ -33,8 +33,6 @@ Respond with a single JSON object and nothing else:
  "blockers": [{"text": string, "turn_ids": [label]}],
  "open_questions": [{"text": string, "turn_ids": [label]}]}"""
 
-_CLOSE_TAG = re.compile(r"</(transcript)", re.IGNORECASE)
-
 
 def turn_label(ordinal: int) -> str:
     return f"T{ordinal}"
@@ -47,9 +45,10 @@ def format_turn_line(ordinal: int, speaker: str, start_ms: int, text: str) -> st
 def build_insights_messages(
     title: str, meeting_date: str | None, lines: list[str]
 ) -> list[dict[str, str]]:
-    body = _CLOSE_TAG.sub(r"<\/\1", "\n".join(lines))
+    # Escaping every "<" means no transcript text can close or forge the block.
+    body = escape("\n".join(lines), quote=False)
     user = (
-        f"Meeting: {title}\nDate: {meeting_date or 'unknown'}\n\n"
+        f"Meeting: {escape(title, quote=False)}\nDate: {meeting_date or 'unknown'}\n\n"
         f"<transcript>\n{body}\n</transcript>\n\n"
         "Extract the insights as the JSON object described in your instructions."
     )

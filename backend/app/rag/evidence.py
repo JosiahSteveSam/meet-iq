@@ -62,6 +62,9 @@ def assemble_evidence(
 ) -> list[EvidenceItem]:
     spans_by_chunk: dict[str, list[SpanRef]] = {}
     for span in spans:
+        turn = turns.get(span.turn_id)
+        if turn is None or turn.meeting_id not in meetings:
+            continue  # deleted between reads: never cite it
         spans_by_chunk.setdefault(span.chunk_id, []).append(span)
 
     selected: Intervals = {}
@@ -83,6 +86,7 @@ def assemble_evidence(
         key=lambda entry: (
             meetings[entry[0].meeting_id].meeting_date or "9999-99-99",
             meetings[entry[0].meeting_id].title,
+            entry[0].meeting_id,
             entry[0].start_ms,
             entry[1],
         )
