@@ -35,6 +35,7 @@ function NavItem({
 const TITLES: [RegExp, string][] = [
   [/^\/meetings\//, 'Meeting'],
   [/^\/assistant/, 'AI assistant'],
+  [/^\/record/, 'Record meeting'],
 ]
 
 export function AppShell() {

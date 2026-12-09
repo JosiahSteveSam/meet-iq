@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from app.api import chat, insights, meetings, system
+from app.api import audio, chat, insights, meetings, system
 from app.core.container import Container, build_container
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging, install_request_context
@@ -50,6 +50,7 @@ def create_app(
     app.include_router(meetings.router, prefix=API_PREFIX)
     app.include_router(insights.router, prefix=API_PREFIX)
     app.include_router(chat.router, prefix=API_PREFIX)
+    app.include_router(audio.router, prefix=API_PREFIX)
     if settings.frontend_dist is not None:
         _serve_frontend(app, settings.frontend_dist)
     return app

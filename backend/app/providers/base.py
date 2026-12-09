@@ -1,6 +1,7 @@
 """Application-owned provider contracts (Technical Design §4). No SDK types cross this boundary."""
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Protocol
 
 
@@ -38,3 +39,21 @@ class LLMProvider(Protocol):
     def generate(
         self, messages: list[dict[str, str]], max_tokens: int, json_mode: bool = True
     ) -> LLMResult: ...
+
+
+@dataclass(frozen=True)
+class TranscriptionSegment:
+    start_ms: int
+    end_ms: int
+    text: str
+
+
+@dataclass(frozen=True)
+class TranscriptionResult:
+    language: str | None
+    duration_ms: int | None
+    segments: list[TranscriptionSegment]
+
+
+class Transcriber(Protocol):
+    def transcribe(self, path: Path, filename: str) -> TranscriptionResult: ...

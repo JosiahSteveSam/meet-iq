@@ -5,6 +5,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.core.container import Container, get_container
 from app.core.errors import AppError, ErrorCode
+from app.schemas.audio import DraftMeetingIn
 from app.schemas.common import Page
 from app.schemas.meetings import (
     DemoResult,
@@ -14,6 +15,7 @@ from app.schemas.meetings import (
     UploadMetadata,
     UploadResult,
 )
+from app.services.audio import require_audio
 from app.services.meetings import MeetingService, UploadInput
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
@@ -38,6 +40,15 @@ def list_meetings(
 ) -> Page[MeetingOut | LifecycleOut]:
     items, total = service.list_meetings(q, limit, offset)
     return Page(items=items, total=total, limit=limit, offset=offset)
+
+
+@router.post("", response_model=MeetingOut | LifecycleOut, status_code=201)
+def save_draft(
+    service: ServiceDep, container: ContainerDep, draft: DraftMeetingIn
+) -> MeetingOut | LifecycleOut:
+    """Audio extension: save a reviewed transcription draft as a meeting."""
+    require_audio(container)
+    return service.create_from_draft(draft)
 
 
 @router.post("/upload", response_model=UploadResult)

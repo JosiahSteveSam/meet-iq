@@ -6,6 +6,7 @@ import { ApiError } from './api/client'
 import { AppShell } from './components/AppShell'
 import { NotFound } from './components/NotFound'
 import { AssistantPage } from './features/assistant/AssistantPage'
+import { RecordPage } from './features/record/RecordPage'
 import { MeetingPage } from './features/meeting-detail/MeetingPage'
 import { LibraryPage } from './features/meetings/LibraryPage'
 import './index.css'
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="meetings/:id" element={<MeetingPage />} />
             <Route path="assistant" element={<AssistantPage />} />
             <Route path="assistant/:sessionId" element={<AssistantPage />} />
+            <Route path="record" element={<RecordPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

@@ -98,7 +98,7 @@ LLM_PROVIDER=openai_compatible
 LLM_BASE_URL=https://api.groq.com/openai/v1
 LLM_API_KEY=
 LLM_MODEL=openai/gpt-oss-120b
-TRANSCRIPTION_PROVIDER=groq
+TRANSCRIPTION_BASE_URL=https://api.groq.com/openai/v1
 TRANSCRIPTION_API_KEY=
 TRANSCRIPTION_MODEL=whisper-large-v3-turbo
 AUDIO_ENABLED=false
@@ -122,7 +122,7 @@ UPLOAD_MAX_BYTES=2097152
 AUDIO_MAX_BYTES=24000000
 ```
 
-If transcription key is absent, reuse the LLM key only when LLM base URL is the configured Groq endpoint. Audio capability is available only if enabled, implemented and configured. The browser never supplies provider URLs, secrets or model overrides. Missing LLM credentials permit local import/retrieval but disable generation and insight requests. Validate numeric limits, path availability, embedding dimensions and index compatibility at startup. Configuration values are initial defaults, not measured optima.
+If transcription key is absent, reuse the LLM key only when `LLM_BASE_URL` equals `TRANSCRIPTION_BASE_URL` (the Groq endpoint by default). Audio capability is available only if enabled, implemented and configured. The browser never supplies provider URLs, secrets or model overrides. Missing LLM credentials permit local import/retrieval but disable generation and insight requests. Validate numeric limits, path availability, embedding dimensions and index compatibility at startup. Configuration values are initial defaults, not measured optima.
 
 ## 4. Provider contracts
 

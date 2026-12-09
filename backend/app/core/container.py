@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.db import make_engine, run_migrations
 from app.core.settings import Settings
-from app.providers.base import DenseEmbedder, LLMProvider, SparseEmbedder
+from app.providers.base import DenseEmbedder, LLMProvider, SparseEmbedder, Transcriber
 from app.repositories.vector_store import VectorStore
 
 
@@ -26,6 +26,8 @@ class Container:
     count_tokens: Callable[[str], int]
     # None when no LLM key is configured: chat and insights report PROVIDER_NOT_CONFIGURED.
     llm: LLMProvider | None = None
+    # None unless AUDIO_ENABLED and a provider key are set.
+    transcriber: Transcriber | None = None
 
     def database_available(self) -> bool:
         try:
@@ -75,6 +77,7 @@ def build_container(settings: Settings) -> Container:
         sparse=sparse,
         count_tokens=count_tokens,
         llm=build_llm(settings),
+        transcriber=build_transcriber(settings),
     )
 
 
@@ -89,6 +92,20 @@ def build_llm(settings: Settings) -> LLMProvider | None:
         model=settings.llm_model,
         timeout_s=settings.llm_timeout_seconds,
         reasoning_effort=settings.llm_reasoning_effort,
+    )
+
+
+def build_transcriber(settings: Settings) -> Transcriber | None:
+    key = settings.effective_transcription_key
+    if not settings.audio_enabled or key is None:
+        return None
+    from app.providers.transcription import OpenAICompatibleTranscriber
+
+    return OpenAICompatibleTranscriber(
+        base_url=settings.transcription_base_url,
+        api_key=key.get_secret_value(),
+        model=settings.transcription_model,
+        timeout_s=settings.transcription_timeout_seconds,
     )
 
 

@@ -16,6 +16,7 @@ class ParsedTurn:
     speaker: str
     start_ms: int
     text: str
+    end_ms: int | None = None
 
 
 class TranscriptParseError(Exception):

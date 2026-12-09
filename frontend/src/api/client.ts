@@ -23,6 +23,9 @@ export type ErrorBody = Schemas['ErrorBody']
 export type Page<T> = { items: T[]; total: number; limit: number; offset: number }
 export type UploadMetadata = { title?: string | null; meeting_date?: string | null }
 export type Scope = Schemas['ScopeIn']
+export type TranscriptDraft = Schemas['TranscriptDraft']
+export type DraftTurn = Schemas['DraftTurn']
+export type DraftMeeting = Schemas['DraftMeetingIn']
 
 const BASE = '/api/v1'
 
@@ -101,6 +104,13 @@ export const api = {
   },
   loadDemo: () => request<DemoResult>('/meetings/demo', { method: 'POST' }),
   retryMeeting: (id: string) => request<MeetingItem>(`/meetings/${id}/retry`, { method: 'POST' }),
+  transcribeAudio: (file: Blob, filename: string) => {
+    const form = new FormData()
+    form.append('file', file, filename)
+    form.append('consent', 'true')
+    return request<TranscriptDraft>('/audio/transcribe', { method: 'POST', body: form })
+  },
+  saveDraft: (draft: DraftMeeting) => request<Meeting>('/meetings', json('POST', draft)),
   deleteMeeting: (id: string) => request<void>(`/meetings/${id}`, { method: 'DELETE' }),
   getTranscript: (id: string) => request<Page<Turn>>(`/meetings/${id}/transcript?limit=1000`),
 

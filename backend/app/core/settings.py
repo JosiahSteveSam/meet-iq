@@ -39,6 +39,12 @@ class Settings(BaseSettings):
     llm_reasoning_effort: Literal["low", "medium", "high"] | None = "low"
 
     audio_enabled: bool = False
+    transcription_base_url: str = "https://api.groq.com/openai/v1"
+    # When unset, the LLM key is reused only if the LLM points at the same endpoint.
+    transcription_api_key: SecretStr | None = None
+    transcription_model: str = "whisper-large-v3-turbo"
+    transcription_timeout_seconds: PositiveInt = 120
+    audio_max_bytes: PositiveInt = 24_000_000
     debug_retrieval: bool = False
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
@@ -67,7 +73,7 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
-    @field_validator("llm_api_key", mode="before")
+    @field_validator("llm_api_key", "transcription_api_key", mode="before")
     @classmethod
     def _blank_key_is_none(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
@@ -92,6 +98,14 @@ class Settings(BaseSettings):
             db_path = Path(self.database_url.removeprefix("sqlite:///"))
             self.database_url = f"sqlite:///{_resolve(db_path).as_posix()}"
         return self
+
+    @property
+    def effective_transcription_key(self) -> SecretStr | None:
+        """TECHNICAL_DESIGN §3: never send the LLM key to a different provider endpoint."""
+        if self.transcription_api_key is not None:
+            return self.transcription_api_key
+        same_endpoint = self.llm_base_url.rstrip("/") == self.transcription_base_url.rstrip("/")
+        return self.llm_api_key if same_endpoint else None
 
     @property
     def llm_configured(self) -> bool:

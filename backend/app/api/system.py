@@ -32,6 +32,7 @@ class LimitsOut(BaseModel):
     max_files: int
     question_max_chars: int
     selected_meetings_max: int
+    audio_max_bytes: int
 
 
 class ConfigOut(BaseModel):
@@ -51,7 +52,13 @@ def health(container: ContainerDep) -> JSONResponse:
         # Embedding models load during startup; a running app always has them.
         "embeddings": "ready",
         "llm": "configured" if container.llm is not None else "not_configured",
-        "transcription": "disabled",
+        "transcription": (
+            "disabled"
+            if not container.settings.audio_enabled
+            else "configured"
+            if container.transcriber is not None
+            else "not_configured"
+        ),
     }
     if not (database_ok and vectors_ok):
         status = "unavailable"
@@ -66,10 +73,11 @@ def health(container: ContainerDep) -> JSONResponse:
 @router.get("/config", response_model=ConfigOut)
 def config(container: ContainerDep) -> ConfigOut:
     settings = container.settings
+    # Only advertise audio when it can actually run: enabled and a provider configured.
+    audio = settings.audio_enabled and container.transcriber is not None
     return ConfigOut(
-        # Audio is reported off until the audio extension is implemented (plan Task 18).
         features=FeaturesOut(
-            audio=False, audio_upload=False, retrieval_inspector=settings.debug_retrieval
+            audio=audio, audio_upload=audio, retrieval_inspector=settings.debug_retrieval
         ),
         llm=LlmOut(configured=container.llm is not None, model=settings.llm_model),
         limits=LimitsOut(
@@ -77,6 +85,7 @@ def config(container: ContainerDep) -> ConfigOut:
             max_files=settings.upload_max_files,
             question_max_chars=settings.question_max_chars,
             selected_meetings_max=settings.selected_meetings_max,
+            audio_max_bytes=settings.audio_max_bytes,
         ),
         language="en",
     )

@@ -55,7 +55,7 @@ class OpenAICompatibleLLM:
         try:
             response = self._client.chat.completions.create(**kwargs)
         except openai.APIError as exc:
-            raise _map_error(exc) from None
+            raise map_provider_error(exc) from None
         choice = response.choices[0] if response.choices else None
         content = choice.message.content if choice is not None else None
         if not content:
@@ -74,33 +74,34 @@ class OpenAICompatibleLLM:
         )
 
 
-def _map_error(exc: openai.APIError) -> AppError:
+def map_provider_error(exc: openai.APIError, provider: str = "language model provider") -> AppError:
+    """Map an SDK error to a safe AppError; `provider` names the service in the message."""
     status = getattr(exc, "status_code", None)
     # Log the class and status only: the provider body may echo prompt content.
-    logger.warning("llm provider error", extra={"error_type": type(exc).__name__, "status": status})
+    logger.warning("provider error", extra={"error_type": type(exc).__name__, "status": status})
     if isinstance(exc, openai.AuthenticationError | openai.PermissionDeniedError):
         return AppError(
             ErrorCode.PROVIDER_AUTH_FAILED,
-            "The language model provider rejected the configured credentials.",
+            f"The {provider} rejected the configured credentials.",
             503,
         )
     if isinstance(exc, openai.RateLimitError):
         return AppError(
             ErrorCode.PROVIDER_RATE_LIMITED,
-            "The language model provider is rate limiting requests. Try again shortly.",
+            f"The {provider} is rate limiting requests. Try again shortly.",
             429,
             retryable=True,
         )
     if isinstance(exc, openai.APITimeoutError):
         return AppError(
             ErrorCode.PROVIDER_TIMEOUT,
-            "The language model provider did not respond in time.",
+            f"The {provider} did not respond in time.",
             504,
             retryable=True,
         )
     return AppError(
         ErrorCode.PROVIDER_ERROR,
-        "The language model provider returned an error.",
+        f"The {provider} returned an error.",
         502,
         retryable=True,
     )

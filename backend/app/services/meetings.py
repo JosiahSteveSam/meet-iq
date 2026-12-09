@@ -30,6 +30,7 @@ from app.models.tables import (
 from app.rag.chunker import build_index_text, chunk_turns, render_spans
 from app.rag.parser import ParsedTurn, TranscriptParseError, parse_transcript
 from app.repositories.vector_store import ChunkPoint
+from app.schemas.audio import DraftMeetingIn
 from app.schemas.common import ErrorBody
 from app.schemas.meetings import DemoOutcome, LifecycleOut, MeetingOut, TurnOut, UploadOutcome
 
@@ -103,6 +104,36 @@ class MeetingService:
             details={},
         )
         return DemoOutcome(demo_key=key, outcome="failed", meeting_id=meeting_id, error=error)
+
+    def create_from_draft(self, draft: DraftMeetingIn) -> MeetingOut | LifecycleOut:
+        """Save a reviewed audio draft as a meeting and index it (API Contract §4.5)."""
+        raw_text = (
+            "\n".join(f"[{_hms(t.start_ms)}] {t.speaker}: {t.text}" for t in draft.turns) + "\n"
+        )
+        if len(raw_text.encode("utf-8")) > self.c.settings.upload_max_bytes:
+            raise AppError(
+                ErrorCode.PAYLOAD_TOO_LARGE,
+                "The transcript is too large.",
+                413,
+                details={"max_bytes": self.c.settings.upload_max_bytes},
+            )
+        meeting_id = self.create_meeting(
+            title=draft.title,
+            meeting_date=draft.meeting_date.isoformat() if draft.meeting_date else None,
+            source_type=draft.source_type,
+            source_filename=None,
+            demo_key=None,
+            raw_text=raw_text,
+            turns=[
+                ParsedTurn(
+                    ordinal=i, speaker=t.speaker, start_ms=t.start_ms, text=t.text, end_ms=t.end_ms
+                )
+                for i, t in enumerate(draft.turns)
+            ],
+            duration_ms=draft.duration_ms,
+        )
+        self.index_meeting(meeting_id)
+        return self.get(meeting_id)
 
     def _import_one(self, item: UploadInput) -> UploadOutcome:
         filename = sanitize_filename(item.filename)
@@ -178,6 +209,7 @@ class MeetingService:
         demo_key: str | None,
         raw_text: str,
         turns: list[ParsedTurn],
+        duration_ms: int | None = None,
     ) -> str:
         with self.c.session_factory.begin() as session:
             meeting = Meeting(
@@ -187,6 +219,7 @@ class MeetingService:
                 source_filename=source_filename,
                 demo_key=demo_key,
                 raw_transcript=raw_text,
+                duration_ms=duration_ms,
                 status="indexing",
             )
             session.add(meeting)
@@ -197,6 +230,7 @@ class MeetingService:
                     ordinal=t.ordinal,
                     speaker=t.speaker,
                     start_ms=t.start_ms,
+                    end_ms=t.end_ms,
                     text=t.text,
                 )
                 for t in turns
@@ -483,3 +517,8 @@ def _to_out(session: Session, meeting: Meeting) -> MeetingOut | LifecycleOut:
 
 def _not_found() -> AppError:
     return AppError(ErrorCode.NOT_FOUND, "Meeting not found.", 404)
+
+
+def _hms(ms: int) -> str:
+    seconds = ms // 1000
+    return f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}:{seconds % 60:02d}"
