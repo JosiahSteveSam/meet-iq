@@ -1,0 +1,365 @@
+[
+  {
+    "case_id": "factual-01",
+    "category": "factual",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "What release date was agreed at the kickoff?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "kickoff:6"
+    ],
+    "expected_facts": [
+      "December 15, 2026"
+    ]
+  },
+  {
+    "case_id": "factual-02",
+    "category": "factual",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Who owns the frontend?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "kickoff:13"
+    ],
+    "expected_facts": [
+      "Priya"
+    ]
+  },
+  {
+    "case_id": "factual-03",
+    "category": "factual",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "When will Maya deliver the sign-in and dashboard mockups?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "kickoff:14"
+    ],
+    "expected_facts": [
+      "Friday, November 20"
+    ]
+  },
+  {
+    "case_id": "factual-04",
+    "category": "factual",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Which payment provider will the team use?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "kickoff:24",
+      "kickoff:25"
+    ],
+    "expected_facts": [
+      "PayFlow"
+    ]
+  },
+  {
+    "case_id": "factual-05",
+    "category": "factual",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Who will update the deployment runbook and by when?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "review:19"
+    ],
+    "expected_facts": [
+      "Alex",
+      "December 17"
+    ]
+  },
+  {
+    "case_id": "paraphrase-01",
+    "category": "paraphrase",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Will customers be able to download a phone application in the first version?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "kickoff:9"
+    ],
+    "expected_facts": [
+      "Native mobile app out of scope"
+    ]
+  },
+  {
+    "case_id": "paraphrase-02",
+    "category": "paraphrase",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Was passwordless sign-in through an emailed link approved?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "design:9"
+    ],
+    "expected_facts": [
+      "No magic links in this release"
+    ]
+  },
+  {
+    "case_id": "paraphrase-03",
+    "category": "paraphrase",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "What is holding up single sign-on in the test environment?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "standup:2"
+    ],
+    "expected_facts": [
+      "Staging SSO certificate pending from IT"
+    ]
+  },
+  {
+    "case_id": "paraphrase-04",
+    "category": "paraphrase",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "When will customers be able to pay with a credit card?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "review:12"
+    ],
+    "expected_facts": [
+      "Card payments follow in January"
+    ]
+  },
+  {
+    "case_id": "paraphrase-05",
+    "category": "paraphrase",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Has anyone decided whether to stress test the system before go-live?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "review:17"
+    ],
+    "expected_facts": [
+      "Still open; needs traffic estimate"
+    ]
+  },
+  {
+    "case_id": "exact-id-01",
+    "category": "exact_id",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Who owns AUTH-107?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "design:4"
+    ],
+    "expected_facts": [
+      "Priya"
+    ]
+  },
+  {
+    "case_id": "exact-id-02",
+    "category": "exact_id",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "What does AUTH-104 depend on?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "design:2"
+    ],
+    "expected_facts": [
+      "SSO signing certificate from IT"
+    ]
+  },
+  {
+    "case_id": "exact-id-03",
+    "category": "exact_id",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "How long is PAY-201 estimated to take?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "design:12"
+    ],
+    "expected_facts": [
+      "Five working days"
+    ]
+  },
+  {
+    "case_id": "exact-id-04",
+    "category": "exact_id",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "What was decided about PAY-201 in sprint planning?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "planning:8"
+    ],
+    "expected_facts": [
+      "Deferred to next sprint"
+    ]
+  },
+  {
+    "case_id": "chronology-01",
+    "category": "cross_meeting",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "How did the release date change over the project?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "kickoff:6",
+      "standup:14",
+      "review:3"
+    ],
+    "expected_facts": [
+      "Initially December 15",
+      "Moved to December 18",
+      "December 18 confirmed"
+    ]
+  },
+  {
+    "case_id": "chronology-02",
+    "category": "cross_meeting",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "How did the plans for card payments evolve?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "design:14",
+      "planning:8",
+      "review:12"
+    ],
+    "expected_facts": [
+      "Tentative",
+      "Deferred",
+      "January"
+    ]
+  },
+  {
+    "case_id": "chronology-03",
+    "category": "cross_meeting",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Trace the SSO certificate problem from first mention to resolution.",
+    "answerable": true,
+    "gold_turn_keys": [
+      "kickoff:16",
+      "standup:2",
+      "review:1"
+    ],
+    "expected_facts": [
+      "Risk flagged",
+      "Blocked staging",
+      "Delivered"
+    ]
+  },
+  {
+    "case_id": "chronology-04",
+    "category": "cross_meeting",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "How did the deployment runbook get an owner?",
+    "answerable": true,
+    "gold_turn_keys": [
+      "planning:20",
+      "standup:20",
+      "review:19"
+    ],
+    "expected_facts": [
+      "Raised",
+      "No owner",
+      "Alex by December 17"
+    ]
+  },
+  {
+    "case_id": "unanswerable-01",
+    "category": "unanswerable",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "What is the total budget for the Atlas project?",
+    "answerable": false,
+    "gold_turn_keys": [],
+    "expected_facts": []
+  },
+  {
+    "case_id": "unanswerable-02",
+    "category": "unanswerable",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "Which cloud provider hosts the customer portal?",
+    "answerable": false,
+    "gold_turn_keys": [],
+    "expected_facts": []
+  },
+  {
+    "case_id": "unanswerable-03",
+    "category": "unanswerable",
+    "scope": {
+      "type": "all",
+      "fixture_keys": []
+    },
+    "history": [],
+    "question": "What colour scheme did the team choose for the dashboard?",
+    "answerable": false,
+    "gold_turn_keys": [],
+    "expected_facts": []
+  }
+]
