@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     llm_model: str = "openai/gpt-oss-120b"
     llm_max_output_tokens: PositiveInt = 1000
     llm_timeout_seconds: PositiveInt = 45
+    # gpt-oss reasoning tokens count against the output budget; low keeps JSON from truncating.
+    llm_reasoning_effort: Literal["low", "medium", "high"] | None = "low"
 
     audio_enabled: bool = False
     debug_retrieval: bool = False

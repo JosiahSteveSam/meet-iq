@@ -53,3 +53,22 @@ class FakeSparse:
 
     def embed_query(self, text: str) -> SparseVector:
         return self._embed(text)
+
+
+class FakeLLM:
+    """Scripted LLM: each call consumes the next entry (a string, or a function of messages)."""
+
+    def __init__(self, script: list, model_id: str = "fake-model") -> None:
+        self.script = list(script)
+        self.model_id = model_id
+        self.calls: list[list[dict[str, str]]] = []
+
+    def generate(self, messages: list[dict[str, str]], max_tokens: int, json_mode: bool = True):
+        from app.providers.base import LLMResult
+
+        self.calls.append(messages)
+        if not self.script:
+            raise AssertionError("FakeLLM script exhausted")
+        step = self.script.pop(0)
+        content = step(messages) if callable(step) else step
+        return LLMResult(content=content, model_id=self.model_id, input_tokens=10, output_tokens=5)

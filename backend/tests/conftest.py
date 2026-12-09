@@ -16,7 +16,7 @@ from tests.fakes import FakeDense, FakeSparse, count_words
 
 def make_settings(data_dir: Path, **overrides: Any) -> Settings:
     """Settings isolated from the developer's .env and real data directory."""
-    return Settings(_env_file=None, data_dir=data_dir, llm_api_key=None, **overrides)
+    return Settings(**{"_env_file": None, "data_dir": data_dir, "llm_api_key": None, **overrides})
 
 
 def make_container(settings: Settings, llm: Any = None) -> Container:

@@ -1,7 +1,6 @@
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
 
 from fastapi import Request
 from qdrant_client import QdrantClient
@@ -10,7 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.db import make_engine, run_migrations
 from app.core.settings import Settings
-from app.providers.base import DenseEmbedder, SparseEmbedder
+from app.providers.base import DenseEmbedder, LLMProvider, SparseEmbedder
 from app.repositories.vector_store import VectorStore
 
 
@@ -25,8 +24,8 @@ class Container:
     dense: DenseEmbedder
     sparse: SparseEmbedder
     count_tokens: Callable[[str], int]
-    # Typed as Any until the LLM provider protocol lands (plan Task 10).
-    llm: Any | None = None
+    # None when no LLM key is configured: chat and insights report PROVIDER_NOT_CONFIGURED.
+    llm: LLMProvider | None = None
 
     def database_available(self) -> bool:
         try:
@@ -75,6 +74,21 @@ def build_container(settings: Settings) -> Container:
         dense=dense,
         sparse=sparse,
         count_tokens=count_tokens,
+        llm=build_llm(settings),
+    )
+
+
+def build_llm(settings: Settings) -> LLMProvider | None:
+    if settings.llm_api_key is None:
+        return None
+    from app.providers.llm import OpenAICompatibleLLM
+
+    return OpenAICompatibleLLM(
+        base_url=settings.llm_base_url,
+        api_key=settings.llm_api_key.get_secret_value(),
+        model=settings.llm_model,
+        timeout_s=settings.llm_timeout_seconds,
+        reasoning_effort=settings.llm_reasoning_effort,
     )
 
 

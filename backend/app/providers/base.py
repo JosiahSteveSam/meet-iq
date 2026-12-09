@@ -22,3 +22,19 @@ class SparseEmbedder(Protocol):
     def embed_documents(self, texts: list[str]) -> list[SparseVector]: ...
 
     def embed_query(self, text: str) -> SparseVector: ...
+
+
+@dataclass(frozen=True)
+class LLMResult:
+    content: str
+    model_id: str
+    input_tokens: int | None
+    output_tokens: int | None
+
+
+class LLMProvider(Protocol):
+    model_id: str
+
+    def generate(
+        self, messages: list[dict[str, str]], max_tokens: int, json_mode: bool = True
+    ) -> LLMResult: ...
