@@ -69,6 +69,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T
 }
 
+/** Fetch every page of a list endpoint so long transcripts and chats are never silently cut. */
+async function requestAll<T>(path: string, pageSize: number): Promise<Page<T>> {
+  const page = (offset: number) => request<Page<T>>(`${path}?limit=${pageSize}&offset=${offset}`)
+  const first = await page(0)
+  const items = [...first.items]
+  while (items.length < first.total) {
+    const next = await page(items.length)
+    if (next.items.length === 0) break // the list shrank while paging
+    items.push(...next.items)
+  }
+  return { items, total: first.total, limit: items.length, offset: 0 }
+}
+
 function json(method: string, body?: unknown): RequestInit {
   return {
     method,
@@ -112,7 +125,7 @@ export const api = {
   },
   saveDraft: (draft: DraftMeeting) => request<Meeting>('/meetings', json('POST', draft)),
   deleteMeeting: (id: string) => request<void>(`/meetings/${id}`, { method: 'DELETE' }),
-  getTranscript: (id: string) => request<Page<Turn>>(`/meetings/${id}/transcript?limit=1000`),
+  getTranscript: (id: string) => requestAll<Turn>(`/meetings/${id}/transcript`, 1000),
 
   getInsights: (id: string) => request<Insight>(`/meetings/${id}/insights`),
   generateInsights: (id: string) =>
@@ -122,7 +135,7 @@ export const api = {
   createSession: (scope: Scope, title?: string) =>
     request<Session>('/chat/sessions', json('POST', { scope, title })),
   getSession: (id: string) => request<Session>(`/chat/sessions/${id}`),
-  listMessages: (id: string) => request<Page<Message>>(`/chat/sessions/${id}/messages?limit=200`),
+  listMessages: (id: string) => requestAll<Message>(`/chat/sessions/${id}/messages`, 200),
   sendMessage: (id: string, clientMessageId: string, content: string) =>
     request<Exchange>(
       `/chat/sessions/${id}/messages`,

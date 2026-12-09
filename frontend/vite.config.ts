@@ -12,6 +12,6 @@ export default defineConfig(({ mode }) => {
       // The backend binds to loopback; the dev server proxies API calls so no CORS is needed.
       proxy: { '/api': env.MEETIQ_API_URL || 'http://127.0.0.1:8000' },
     },
-    test: { environment: 'node', include: ['src/**/*.test.ts'] },
+    test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
   }
 })

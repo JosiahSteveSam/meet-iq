@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
-import { Loader2, Mic, ShieldCheck, Square, Trash2, Upload } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Download, Loader2, Mic, RotateCw, ShieldCheck, Square, Trash2, Upload } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type TranscriptDraft } from '../../api/client'
 import { useConfig } from '../../api/queries'
 import { EmptyState, ErrorState, Loading } from '../../components/States'
@@ -8,6 +8,9 @@ import { formatMs } from '../../lib/format'
 import { ReviewDraft } from './ReviewDraft'
 
 type Source = { blob: Blob; filename: string; kind: 'recorded' | 'audio_upload' }
+
+// Speech-quality Opus keeps a 24 MB upload under ~1.5 hours instead of ~25 minutes.
+const AUDIO_BITS_PER_SECOND = 32_000
 
 function pickMimeType(): string {
   for (const type of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']) {
@@ -27,15 +30,36 @@ export function RecordPage() {
   const [recording, setRecording] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [micError, setMicError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [source, setSource] = useState<Source | null>(null)
   const [draft, setDraft] = useState<{ draft: TranscriptDraft; kind: Source['kind'] } | null>(null)
   const recorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<Blob[]>([])
   const discardNext = useRef(false)
+  const recordedBytes = useRef(0)
+  const limit = config.data?.limits.audio_max_bytes ?? 0
 
   const transcribe = useMutation({
     mutationFn: (source: Source) => api.transcribeAudio(source.blob, source.filename),
-    onSuccess: (result, source) => setDraft({ draft: result, kind: source.kind }),
+    onSuccess: (result, sent) => setDraft({ draft: result, kind: sent.kind }),
   })
+
+  // Keep the audio until a draft exists so a failed transcription can be retried or downloaded.
+  const send = (next: Source) => {
+    setNotice(null)
+    transcribe.reset()
+    if (next.blob.size > limit) {
+      setSource(null)
+      setNotice(`${next.filename} is larger than the ${Math.floor(limit / 1_000_000)} MB limit.`)
+      return
+    }
+    setSource(next)
+    transcribe.mutate(next)
+  }
+  const downloadUrl = useMemo(() => (source ? URL.createObjectURL(source.blob) : null), [source])
+  useEffect(() => () => {
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl)
+  }, [downloadUrl])
 
   useEffect(() => {
     if (!recording) return
@@ -47,19 +71,38 @@ export function RecordPage() {
   }, [recording])
 
   // Release the microphone if the page unmounts mid-recording.
-  useEffect(() => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()), [])
+  useEffect(
+    () => () => {
+      // Stopping the tracks ends the recorder; abandoned audio must not be uploaded.
+      discardNext.current = true
+      recorder.current?.stream.getTracks().forEach((t) => t.stop())
+    },
+    [],
+  )
 
   const start = async () => {
     setMicError(null)
+    setNotice(null)
+    setSource(null)
     transcribe.reset()
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const mimeType = pickMimeType()
-      const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+      const rec = new MediaRecorder(stream, {
+        audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
+        ...(mimeType ? { mimeType } : {}),
+      })
       chunks.current = []
+      recordedBytes.current = 0
       discardNext.current = false
       rec.ondataavailable = (event) => {
-        if (event.data.size > 0) chunks.current.push(event.data)
+        if (event.data.size === 0) return
+        chunks.current.push(event.data)
+        recordedBytes.current += event.data.size
+        if (recordedBytes.current > limit * 0.95 && rec.state === 'recording') {
+          rec.stop()
+          setNotice('Recording stopped automatically at the upload size limit.')
+        }
       }
       rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop())
@@ -70,7 +113,7 @@ export function RecordPage() {
         }
         const type = rec.mimeType || mimeType || 'audio/webm'
         const blob = new Blob(chunks.current, { type })
-        transcribe.mutate({ blob, filename: `recording.${extensionFor(type)}`, kind: 'recorded' })
+        send({ blob, filename: `recording.${extensionFor(type)}`, kind: 'recorded' })
       }
       recorder.current = rec
       rec.start(1000)
@@ -131,7 +174,7 @@ export function RecordPage() {
             onChange={(e) => {
               const file = e.target.files?.[0]
               e.target.value = ''
-              if (file) transcribe.mutate({ blob: file, filename: file.name, kind: 'audio_upload' })
+              if (file) send({ blob: file, filename: file.name, kind: 'audio_upload' })
             }}
           />
         </label>
@@ -180,9 +223,22 @@ export function RecordPage() {
           Transcription begins after recording stops. Audio files up to {maxMb} MB: WebM, MP4/M4A, WAV or MP3.
         </p>
         {micError && <p role="alert" className="mt-3 text-[13px] text-danger">{micError}</p>}
+        {notice && <p role="status" className="mt-3 text-[13px] text-warn">{notice}</p>}
         {transcribe.isError && (
           <div className="mt-4 w-full text-left">
             <ErrorState error={transcribe.error} title="Transcription failed" />
+            {source && downloadUrl && (
+              <div className="mt-3 flex justify-center gap-2">
+                <button type="button" className="btn-primary" onClick={() => send(source)}>
+                  <RotateCw className="size-4" aria-hidden />
+                  Retry transcription
+                </button>
+                <a className="btn-secondary" href={downloadUrl} download={source.filename}>
+                  <Download className="size-4" aria-hidden />
+                  Download recording
+                </a>
+              </div>
+            )}
           </div>
         )}
       </section>

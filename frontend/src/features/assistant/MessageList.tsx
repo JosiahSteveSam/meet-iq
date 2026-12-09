@@ -43,7 +43,11 @@ function AnswerText({
           <button
             key={i}
             type="button"
-            onClick={() => onCite(segment.number)}
+            onClick={(event) => {
+              // The message container's click clears the selection; keep this one.
+              event.stopPropagation()
+              onCite(segment.number)
+            }}
             aria-label={`Show source ${segment.number}`}
             className={`mx-0.5 inline-grid h-5 min-w-5 place-items-center rounded border px-1 align-text-bottom text-[11px] font-semibold ${
               activeNumber === segment.number

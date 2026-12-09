@@ -25,9 +25,10 @@ COPY backend/ ./
 COPY sample_data/ /app/sample_data/
 COPY --from=frontend /src/frontend/dist /app/frontend/dist
 
-RUN useradd --create-home --uid 10001 meetiq \
-    && mkdir -p /app/data && chown meetiq:meetiq /app/data
-USER meetiq
+# Runs as the image's default user: a non-root user cannot write the ./data bind mount, which
+# Docker creates root-owned on Linux (or which belongs to the host user from local dev).
+# The port is published on host loopback only.
+RUN mkdir -p /app/data
 
 ENV DATA_DIR=/app/data \
     FRONTEND_DIST=/app/frontend/dist \
