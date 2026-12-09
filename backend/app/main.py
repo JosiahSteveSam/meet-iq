@@ -4,11 +4,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import chat, meetings, system
+from app.api import chat, insights, meetings, system
 from app.core.container import Container, build_container
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging, install_request_context
 from app.core.settings import Settings
+from app.services.recovery import recover_interrupted
 
 API_PREFIX = "/api/v1"
 
@@ -26,6 +27,7 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         container = container_factory(settings)
         app.state.container = container
+        recover_interrupted(container)
         try:
             yield
         finally:
@@ -44,6 +46,7 @@ def create_app(
     install_error_handlers(app)
     app.include_router(system.router, prefix=API_PREFIX)
     app.include_router(meetings.router, prefix=API_PREFIX)
+    app.include_router(insights.router, prefix=API_PREFIX)
     app.include_router(chat.router, prefix=API_PREFIX)
     return app
 
