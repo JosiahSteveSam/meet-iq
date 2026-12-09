@@ -1,0 +1,43 @@
+# Private assignment material (kept out of the repo)
+private/
+*.docx
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Node / frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local runtime data (DB, vector index, model cache, recordings, logs)
+data/
+*.db
+*.sqlite
+*.sqlite3
+qdrant_storage/
+.cache/
+*.webm
+*.wav
+*.mp3
+*.m4a
+logs/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
