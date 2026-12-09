@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ApiError } from './api/client'
 import { AppShell } from './components/AppShell'
 import { NotFound } from './components/NotFound'
+import { AssistantPage } from './features/assistant/AssistantPage'
 import { MeetingPage } from './features/meeting-detail/MeetingPage'
 import { LibraryPage } from './features/meetings/LibraryPage'
 import './index.css'
@@ -27,6 +28,8 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<AppShell />}>
             <Route index element={<LibraryPage />} />
             <Route path="meetings/:id" element={<MeetingPage />} />
+            <Route path="assistant" element={<AssistantPage />} />
+            <Route path="assistant/:sessionId" element={<AssistantPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
