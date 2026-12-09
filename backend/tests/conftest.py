@@ -49,3 +49,15 @@ def make_client(tmp_path: Path) -> Iterator[Callable[..., TestClient]]:
             return stack.enter_context(TestClient(app))
 
         yield _make
+
+
+@pytest.fixture
+def container(tmp_path: Path) -> Container:
+    return make_container(make_settings(tmp_path / "data"))
+
+
+@pytest.fixture
+def client(container: Container) -> Iterator[TestClient]:
+    app = create_app(container.settings, lambda _settings: container)
+    with TestClient(app) as test_client:
+        yield test_client

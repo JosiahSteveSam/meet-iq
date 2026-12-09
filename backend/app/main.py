@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import system
+from app.api import meetings, system
 from app.core.container import Container, build_container
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging, install_request_context
@@ -43,6 +43,7 @@ def create_app(
     install_request_context(app)
     install_error_handlers(app)
     app.include_router(system.router, prefix=API_PREFIX)
+    app.include_router(meetings.router, prefix=API_PREFIX)
     return app
 
 
