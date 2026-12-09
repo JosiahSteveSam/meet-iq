@@ -5,10 +5,13 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from qdrant_client import QdrantClient
 
 from app.core.container import Container, open_database
 from app.core.settings import Settings
 from app.main import create_app
+from app.repositories.vector_store import VectorStore
+from tests.fakes import FakeDense, FakeSparse, count_words
 
 
 def make_settings(data_dir: Path, **overrides: Any) -> Settings:
@@ -18,7 +21,19 @@ def make_settings(data_dir: Path, **overrides: Any) -> Settings:
 
 def make_container(settings: Settings, llm: Any = None) -> Container:
     engine, session_factory = open_database(settings)
-    return Container(settings=settings, engine=engine, session_factory=session_factory, llm=llm)
+    dense = FakeDense()
+    vector_store = VectorStore(QdrantClient(":memory:"), settings.qdrant_collection, dense.dim)
+    vector_store.ensure_collection()
+    return Container(
+        settings=settings,
+        engine=engine,
+        session_factory=session_factory,
+        vector_store=vector_store,
+        dense=dense,
+        sparse=FakeSparse(),
+        count_tokens=count_words,
+        llm=llm,
+    )
 
 
 @pytest.fixture

@@ -43,11 +43,22 @@ class ConfigOut(BaseModel):
 
 @router.get("/health", response_model=HealthOut)
 def health(container: ContainerDep) -> JSONResponse:
+    database_ok = container.database_available()
+    vectors_ok = container.vector_store.is_available()
     components = {
+        "database": "ok" if database_ok else "unavailable",
+        "vector_store": "ok" if vectors_ok else "unavailable",
+        # Embedding models load during startup; a running app always has them.
+        "embeddings": "ready",
         "llm": "configured" if container.llm is not None else "not_configured",
         "transcription": "disabled",
     }
-    status = "ok" if container.llm is not None else "degraded"
+    if not (database_ok and vectors_ok):
+        status = "unavailable"
+    elif container.llm is None:
+        status = "degraded"
+    else:
+        status = "ok"
     body = HealthOut(status=status, components=components)
     return JSONResponse(body.model_dump(), status_code=503 if status == "unavailable" else 200)
 

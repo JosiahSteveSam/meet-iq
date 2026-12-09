@@ -1,12 +1,17 @@
+import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
 from fastapi import Request
-from sqlalchemy import Engine
+from qdrant_client import QdrantClient
+from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.db import make_engine, run_migrations
 from app.core.settings import Settings
+from app.providers.base import DenseEmbedder, SparseEmbedder
+from app.repositories.vector_store import VectorStore
 
 
 @dataclass
@@ -16,10 +21,24 @@ class Container:
     settings: Settings
     engine: Engine
     session_factory: sessionmaker[Session]
+    vector_store: VectorStore
+    dense: DenseEmbedder
+    sparse: SparseEmbedder
+    count_tokens: Callable[[str], int]
     # Typed as Any until the LLM provider protocol lands (plan Task 10).
     llm: Any | None = None
 
+    def database_available(self) -> bool:
+        try:
+            with self.session_factory() as session:
+                session.execute(text("SELECT 1"))
+        except Exception:  # health probe: failure is reported as "unavailable" and logged
+            logging.getLogger("meetiq.db").warning("database unavailable", exc_info=True)
+            return False
+        return True
+
     def close(self) -> None:
+        self.vector_store.client.close()
         self.engine.dispose()
 
 
@@ -31,8 +50,32 @@ def open_database(settings: Settings) -> tuple[Engine, sessionmaker[Session]]:
 
 
 def build_container(settings: Settings) -> Container:
+    # Imported here so tests that build their own container never load ONNX runtimes.
+    from app.providers.fastembed_provider import (
+        FastEmbedDense,
+        FastEmbedSparse,
+        make_token_counter,
+    )
+
+    assert settings.qdrant_path is not None and settings.embedding_cache_dir is not None
     engine, session_factory = open_database(settings)
-    return Container(settings=settings, engine=engine, session_factory=session_factory)
+    dense = FastEmbedDense(settings.embedding_model, settings.embedding_cache_dir)
+    sparse = FastEmbedSparse(settings.sparse_model, settings.embedding_cache_dir)
+    count_tokens = make_token_counter(settings.embedding_model, settings.embedding_cache_dir)
+    settings.qdrant_path.mkdir(parents=True, exist_ok=True)
+    vector_store = VectorStore(
+        QdrantClient(path=str(settings.qdrant_path)), settings.qdrant_collection, dense.dim
+    )
+    vector_store.ensure_collection()
+    return Container(
+        settings=settings,
+        engine=engine,
+        session_factory=session_factory,
+        vector_store=vector_store,
+        dense=dense,
+        sparse=sparse,
+        count_tokens=count_tokens,
+    )
 
 
 def get_container(request: Request) -> Container:

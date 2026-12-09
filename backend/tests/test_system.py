@@ -9,6 +9,13 @@ def test_health_degraded_without_llm(make_client):
     assert r.headers["X-Request-ID"]
 
 
+def test_health_reports_storage_components(make_client):
+    components = make_client().get("/api/v1/health").json()["components"]
+    assert components["database"] == "ok"
+    assert components["vector_store"] == "ok"
+    assert components["embeddings"] == "ready"
+
+
 def test_health_ok_with_llm(make_client):
     r = make_client(llm=object()).get("/api/v1/health")
     assert r.json()["status"] == "ok"
