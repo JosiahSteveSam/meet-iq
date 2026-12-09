@@ -4,25 +4,15 @@ Scope is enforced twice: Qdrant only searches the allowed meeting IDs, and every
 rechecked against SQLite so stale points or meetings that left `ready` are never returned.
 """
 
-from dataclasses import dataclass
 from typing import Literal
 
 from sqlalchemy import select
 
 from app.core.container import Container
 from app.models.tables import Chunk, Meeting
-from app.rag.fusion import rrf_fuse
+from app.rag.fusion import RetrievedChunk, rrf_fuse
 
 RetrievalMode = Literal["hybrid", "dense", "sparse"]
-
-
-@dataclass(frozen=True)
-class RetrievedChunk:
-    chunk_id: str
-    meeting_id: str
-    fused_score: float
-    dense_rank: int | None
-    sparse_rank: int | None
 
 
 class RetrievalService:

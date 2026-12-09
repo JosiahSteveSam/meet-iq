@@ -1,4 +1,14 @@
 from collections.abc import Sequence
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class RetrievedChunk:
+    chunk_id: str
+    meeting_id: str
+    fused_score: float
+    dense_rank: int | None
+    sparse_rank: int | None
 
 
 def rrf_fuse(ranked_lists: Sequence[Sequence[str]], k: int = 60) -> list[tuple[str, float]]:
