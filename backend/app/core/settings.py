@@ -19,6 +19,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "test", "production"] = "development"
     data_dir: Path = Path("./data")
+    sample_data_dir: Path = Path("./sample_data")
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
     # Derived from data_dir when unset, so tests and deployments only need DATA_DIR.
@@ -74,6 +75,7 @@ class Settings(BaseSettings):
         if self.chunk_target_tokens > self.chunk_max_tokens:
             raise ValueError("CHUNK_TARGET_TOKENS must not exceed CHUNK_MAX_TOKENS")
         self.data_dir = _resolve(self.data_dir)
+        self.sample_data_dir = _resolve(self.sample_data_dir)
         self.qdrant_path = _resolve(self.qdrant_path or self.data_dir / "vectors")
         self.embedding_cache_dir = _resolve(self.embedding_cache_dir or self.data_dir / "models")
         if self.database_url is None:

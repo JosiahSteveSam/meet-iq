@@ -1,0 +1,28 @@
+[00:00:05] Sarah: Good morning, everyone. This is the kickoff for the Atlas customer portal. I'd like to leave today with a release date, clear owners and an agreed scope.
+[00:00:21] Sarah: Leadership has asked for a launch before the holiday freeze. I'm proposing December 15, 2026 as our release target.
+[00:00:34] Alex: December 15 is tight but doable if we keep the scope focused. Authentication is the long pole.
+[00:00:47] Priya: Agreed. The frontend can move quickly once the APIs are stable.
+[00:01:02] Sarah: Then let's lock it. The release target is December 15, 2026. Any objections?
+[00:01:10] Dev: None from QA, as long as we get a staging build at least a week before.
+[00:01:18] Sarah: Noted. Release target December 15 is agreed.
+[00:01:31] Sarah: Scope for version one: sign-in with email and password, single sign-on for enterprise customers, the account dashboard and card payments.
+[00:01:52] Maya: What about the mobile app? Customers keep asking for it.
+[00:02:04] Sarah: Native mobile is out of scope for version one. The portal will be responsive, but no app store release.
+[00:02:15] Alex: Good. That keeps the backend surface small.
+[00:02:22] Sarah: Agreed then, mobile app is out of scope for this release.
+[00:02:36] Sarah: Owners. Alex owns the backend, including authentication and the payments integration.
+[00:02:48] Sarah: Priya owns the frontend. Dev owns test planning and the release checklist. Maya owns design.
+[00:03:01] Maya: I'll deliver the sign-in and dashboard mockups by Friday, November 20.
+[00:03:12] Sarah: Perfect. That's an action for Maya.
+[00:03:20] Alex: One risk to flag. Single sign-on needs a signing certificate from IT for every environment, including staging.
+[00:03:36] Sarah: How long does IT usually take?
+[00:03:41] Alex: Anywhere from a few days to two weeks. It is outside our control.
+[00:03:52] Sarah: I'll raise the certificate request with IT this week so it doesn't block us later.
+[00:04:05] Dev: Should we plan load testing before launch?
+[00:04:12] Sarah: Good question. Let's decide that closer to the release once we know traffic estimates.
+[00:04:24] Priya: Which analytics tool are we using for the dashboard?
+[00:04:31] Sarah: Marketing hasn't decided. I'll follow up with them, but it doesn't block the build.
+[00:04:45] Alex: For payments I'd like to use PayFlow. We already have a contract with them.
+[00:04:56] Sarah: Fine by me. PayFlow it is, unless the design review finds a blocker.
+[00:05:08] Sarah: To recap: release December 15, mobile out of scope, owners as discussed, and I'm chasing the IT certificate.
+[00:05:21] Sarah: Next session is the technical design review on November 23. Thanks, everyone.

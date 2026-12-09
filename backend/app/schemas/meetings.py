@@ -63,6 +63,17 @@ class UploadResult(BaseModel):
     items: list[UploadOutcome]
 
 
+class DemoOutcome(BaseModel):
+    demo_key: str
+    outcome: Literal["created", "existing", "failed"]
+    meeting_id: str | None
+    error: ErrorBody | None
+
+
+class DemoResult(BaseModel):
+    items: list[DemoOutcome]
+
+
 class TurnOut(BaseModel):
     id: str
     ordinal: int

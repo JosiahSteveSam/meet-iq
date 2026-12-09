@@ -1,0 +1,7 @@
+[
+  {"demo_key": "kickoff", "title": "Project Kickoff", "meeting_date": "2026-11-16", "file": "01-project-kickoff.txt"},
+  {"demo_key": "design", "title": "Technical Design", "meeting_date": "2026-11-23", "file": "02-technical-design.txt"},
+  {"demo_key": "planning", "title": "Sprint Planning", "meeting_date": "2026-12-01", "file": "03-sprint-planning.txt"},
+  {"demo_key": "standup", "title": "Engineering Standup", "meeting_date": "2026-12-08", "file": "04-engineering-standup.txt"},
+  {"demo_key": "review", "title": "Product Review", "meeting_date": "2026-12-09", "file": "05-product-review.txt"}
+]

@@ -1,0 +1,22 @@
+[00:00:03] Sarah: Quick standup. Alex, you first.
+[00:00:07] Alex: AUTH-104 was finished on Friday as promised. Password sign-in works on staging.
+[00:00:16] Alex: But SSO on staging is blocked. The staging SSO certificate is still pending from IT.
+[00:00:26] Sarah: Still nothing from IT?
+[00:00:29] Alex: They said end of this week at the earliest.
+[00:00:35] Priya: Frontend integration is about seventy percent done. AUTH-107 is finished and merged.
+[00:00:46] Priya: I can't finish the SSO screens until the certificate is on staging.
+[00:00:54] Dev: I've started the auth test plan runs. Two sign-in bugs so far, the worst is LOGIN-12, an error loop after a wrong password.
+[00:01:08] Alex: I'll look at LOGIN-12 today.
+[00:01:13] Sarah: Okay. With the certificate blocker, December 15 isn't realistic.
+[00:01:22] Dev: QA needs at least three full days on staging with SSO working.
+[00:01:31] Sarah: Then we move the release. The new release date is December 18.
+[00:01:39] Alex: December 18 works if the certificate lands this week.
+[00:01:45] Priya: Agreed, December 18 is achievable.
+[00:01:51] Sarah: Decision: release moves from December 15 to December 18 because of the SSO certificate blocker.
+[00:02:02] Sarah: I'll inform stakeholders about the new date today.
+[00:02:09] Alex: I'll pair with IT on the certificate by Wednesday to speed things up.
+[00:02:17] Maya: Should I hold the accessibility review until SSO screens exist?
+[00:02:24] Sarah: Yes, hold it until Priya's SSO screens are on staging.
+[00:02:31] Dev: Has anyone updated the deployment runbook?
+[00:02:36] Sarah: Not yet. We still need an owner for that.
+[00:02:42] Sarah: Thanks everyone. Product review is tomorrow.

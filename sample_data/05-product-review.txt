@@ -1,0 +1,22 @@
+[00:00:05] Sarah: Welcome to the Atlas product review. First, status of the SSO blocker.
+[00:00:12] Alex: Good news. IT delivered the staging certificate last night, and SSO sign-in works on staging now.
+[00:00:24] Priya: I finished the SSO screens this morning. Frontend integration is complete apart from bug fixes.
+[00:00:35] Sarah: Then I can confirm the revised date. The release is December 18, and leadership has signed off.
+[00:00:46] Dev: QA starts the full regression today, so three days before release. That's enough.
+[00:00:55] Sarah: Good. December 18 is confirmed.
+[00:01:02] Alex: LOGIN-12, the error loop after a wrong password, is fixed and waiting for QA.
+[00:01:12] Dev: I'll verify LOGIN-12 first thing in the regression.
+[00:01:19] Sarah: What's left before release?
+[00:01:23] Dev: Full regression, verifying LOGIN-12 and the release checklist.
+[00:01:31] Maya: The accessibility review can start now that SSO screens exist. I'll finish it by December 16.
+[00:01:42] Sarah: Thanks Maya.
+[00:01:47] Sarah: On payments, PAY-201 stays deferred. Leadership agreed card payments will follow in January.
+[00:01:58] Priya: So the December 18 release has no checkout screen at all?
+[00:02:05] Sarah: Correct. Billing stays manual until the January release.
+[00:02:13] Dev: Are we doing load testing before launch? We never decided.
+[00:02:20] Alex: I'd like to, but nobody has estimated it and the traffic numbers aren't in yet.
+[00:02:29] Sarah: That's still open. I need the traffic estimate from marketing before we decide.
+[00:02:39] Dev: And the deployment runbook still describes the old portal.
+[00:02:46] Alex: I'll update the deployment runbook by December 17.
+[00:02:53] Sarah: Great, that finally has an owner.
+[00:03:00] Sarah: Recap: release December 18 confirmed, regression starts today, payments in January, load testing still open.

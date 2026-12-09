@@ -1,0 +1,24 @@
+[00:00:04] Sarah: Welcome to the Atlas technical design review. Alex, can you walk us through authentication?
+[00:00:13] Alex: Sure. The authentication API is ticket AUTH-104 and I own it. It issues short-lived access tokens with refresh tokens, and supports password and SSO sign-in.
+[00:00:34] Alex: AUTH-104 depends on the SSO signing certificate from IT for staging and production.
+[00:00:45] Sarah: I asked IT last week. They have the request but no date yet.
+[00:00:53] Priya: On the frontend, session timeout handling is ticket AUTH-107. I own AUTH-107.
+[00:01:05] Priya: AUTH-107 covers warning the user before the session expires and refreshing tokens silently.
+[00:01:18] Maya: I'd like to propose magic links instead of passwords. Users would sign in from an email link.
+[00:01:31] Alex: I see the appeal, but magic links would need a separate security review, and that's at least two weeks.
+[00:01:44] Dev: It would also double the test matrix for sign-in.
+[00:01:52] Sarah: Then we won't do magic links for this release. We stay with password plus SSO.
+[00:02:01] Maya: Understood. I'll drop the magic link flow from the mockups.
+[00:02:12] Sarah: Decision recorded: no magic links in version one.
+[00:02:20] Alex: Next, payments. The PayFlow integration is ticket PAY-201. My estimate is five working days.
+[00:02:35] Priya: PAY-201 also needs a checkout screen, maybe two days on my side.
+[00:02:44] Sarah: Let's keep PAY-201 in the plan for now and see how sprint capacity looks.
+[00:02:56] Dev: Should the API have rate limiting on sign-in attempts?
+[00:03:05] Alex: We probably should. I could add a simple limiter, but it's not estimated.
+[00:03:14] Sarah: Let's revisit rate limiting after the sprint. I don't want to decide it today.
+[00:03:25] Dev: For testing I'll need seeded test accounts on staging, one password user and one SSO user.
+[00:03:37] Alex: I'll create those once AUTH-104 is deployed to staging.
+[00:03:46] Maya: The updated mockups are in the design folder. The dashboard uses the new navigation.
+[00:03:58] Priya: Thanks Maya, the new navigation is simpler to build.
+[00:04:07] Sarah: Summary: AUTH-104 is Alex, AUTH-107 is Priya, PAY-201 stays tentative, no magic links, rate limiting undecided.
+[00:04:22] Sarah: Sprint planning is on December 1. Thanks all.

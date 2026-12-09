@@ -1,0 +1,25 @@
+[00:00:06] Sarah: Let's plan the sprint. The release is still December 15, so this sprint decides whether we make it.
+[00:00:17] Sarah: Let's prioritize authentication for this sprint. Everything else is secondary.
+[00:00:28] Alex: I can complete the authentication API by Friday.
+[00:00:35] Sarah: That's AUTH-104, done by this Friday?
+[00:00:39] Alex: Yes, AUTH-104 complete and deployed to staging by Friday.
+[00:00:47] Priya: I'll integrate the frontend after the API is ready. Realistically early next week.
+[00:00:58] Sarah: What about payments? PAY-201 is five days for Alex and two for Priya.
+[00:01:09] Alex: If I take PAY-201 now, authentication slips. I can't do both.
+[00:01:18] Sarah: Agreed. Payment integration moves to next sprint. PAY-201 is deferred.
+[00:01:27] Priya: So the release on December 15 ships without card payments?
+[00:01:35] Sarah: Possibly. I'll confirm with leadership whether payments can follow in a later release.
+[00:01:47] Dev: I'll write the authentication test plan by Thursday.
+[00:01:55] Sarah: Great, thank you Dev.
+[00:02:02] Dev: I still need the staging test accounts we discussed.
+[00:02:09] Alex: They come with the AUTH-104 deployment on Friday.
+[00:02:17] Priya: AUTH-107, the session timeout work, is almost done. I'll finish it this sprint.
+[00:02:28] Maya: Do we want the accessibility review this sprint or next?
+[00:02:35] Sarah: Next sprint, once the screens are integrated.
+[00:02:42] Alex: One worry: staging SSO still has no certificate from IT. Without it I can only test password sign-in.
+[00:02:55] Sarah: I'll escalate with IT again today.
+[00:03:03] Dev: Also, someone should update the deployment runbook. It still describes the old portal.
+[00:03:12] Sarah: Good point. Let's make sure that happens before release.
+[00:03:20] Priya: Are we demoing to stakeholders at the end of the sprint?
+[00:03:27] Sarah: Yes, there's a product review once the integration is done.
+[00:03:36] Sarah: Recap: authentication first, AUTH-104 by Friday, frontend integration after that, PAY-201 deferred to next sprint, and Dev's test plan by Thursday.

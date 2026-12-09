@@ -7,6 +7,7 @@ from app.core.container import Container, get_container
 from app.core.errors import AppError, ErrorCode
 from app.schemas.common import Page
 from app.schemas.meetings import (
+    DemoResult,
     LifecycleOut,
     MeetingOut,
     TurnOut,
@@ -66,6 +67,11 @@ def upload_meetings(
         for f, meta in zip(files, entries, strict=True)
     ]
     return UploadResult(items=service.import_uploads(inputs))
+
+
+@router.post("/demo", response_model=DemoResult)
+def load_demo(service: ServiceDep) -> DemoResult:
+    return DemoResult(items=service.load_demo())
 
 
 def _parse_metadata(raw: str | None, count: int) -> list[UploadMetadata]:

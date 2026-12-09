@@ -4,11 +4,12 @@ SQLite is canonical. Indexing rebuilds a meeting's chunks and vectors from its s
 only `ready` meetings are ever searchable, so a meeting being rebuilt is never retrieved.
 """
 
+import json
 import logging
 import threading
 from dataclasses import dataclass
 from datetime import date
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import delete, func, select, update
@@ -30,12 +31,14 @@ from app.rag.chunker import build_index_text, chunk_turns, render_spans
 from app.rag.parser import ParsedTurn, TranscriptParseError, parse_transcript
 from app.repositories.vector_store import ChunkPoint
 from app.schemas.common import ErrorBody
-from app.schemas.meetings import LifecycleOut, MeetingOut, TurnOut, UploadOutcome
+from app.schemas.meetings import DemoOutcome, LifecycleOut, MeetingOut, TurnOut, UploadOutcome
 
 logger = logging.getLogger("meetiq.meetings")
 
 # One embedded-index owner per process: serialize every index/delete mutation.
 INDEX_LOCK = threading.Lock()
+# Separate from INDEX_LOCK (not reentrant): demo loading calls index_meeting while held.
+DEMO_LOCK = threading.Lock()
 EMBED_BATCH = 32
 REDACTION_NOTICE = "This answer was removed because a source meeting was deleted."
 UNKNOWN_SPEAKER = "Unknown"
@@ -57,6 +60,49 @@ class MeetingService:
 
     def import_uploads(self, items: list[UploadInput]) -> list[UploadOutcome]:
         return [self._import_one(item) for item in items]
+
+    def load_demo(self) -> list[DemoOutcome]:
+        """Load the sample meetings through the normal ingestion path; stable keys dedupe."""
+        sample_dir = self.c.settings.sample_data_dir
+        manifest = json.loads((sample_dir / "manifest.json").read_text(encoding="utf-8"))
+        with DEMO_LOCK:
+            return [self._load_demo_entry(sample_dir, entry) for entry in manifest]
+
+    def _load_demo_entry(self, sample_dir: Path, entry: dict[str, str]) -> DemoOutcome:
+        key = entry["demo_key"]
+        with self.c.session_factory() as session:
+            existing = session.scalar(select(Meeting).where(Meeting.demo_key == key))
+        if existing is not None:
+            if existing.status == "deleting":
+                error = ErrorBody(
+                    code=ErrorCode.RESOURCE_BUSY,
+                    message="This sample meeting is being deleted. Retry after deletion.",
+                    retryable=True,
+                    details={},
+                )
+                return DemoOutcome(demo_key=key, outcome="failed", meeting_id=None, error=error)
+            return DemoOutcome(demo_key=key, outcome="existing", meeting_id=existing.id, error=None)
+
+        raw = (sample_dir / entry["file"]).read_bytes()
+        meeting_id = self.create_meeting(
+            title=entry["title"],
+            meeting_date=entry["meeting_date"],
+            source_type="demo",
+            source_filename=entry["file"],
+            demo_key=key,
+            raw_text=raw.decode("utf-8-sig"),
+            turns=parse_transcript(raw),
+        )
+        self.index_meeting(meeting_id)
+        if self._get_row(meeting_id).status == "ready":
+            return DemoOutcome(demo_key=key, outcome="created", meeting_id=meeting_id, error=None)
+        error = ErrorBody(
+            code=ErrorCode.INDEX_FAILED,
+            message="The sample meeting was saved but could not be indexed. Retry indexing.",
+            retryable=True,
+            details={},
+        )
+        return DemoOutcome(demo_key=key, outcome="failed", meeting_id=meeting_id, error=error)
 
     def _import_one(self, item: UploadInput) -> UploadOutcome:
         filename = sanitize_filename(item.filename)
