@@ -1,5 +1,6 @@
 """Deterministic test doubles for external providers. Test-only; never imported by app code."""
 
+import json
 import math
 import re
 import zlib
@@ -72,3 +73,34 @@ class FakeLLM:
         step = self.script.pop(0)
         content = step(messages) if callable(step) else step
         return LLMResult(content=content, model_id=self.model_id, input_tokens=10, output_tokens=5)
+
+
+_LABEL = re.compile(r'label="(E\d+)"')
+
+
+def cite_first(messages: list[dict[str, str]]) -> str:
+    """Valid answer JSON citing the first evidence label in the prompt (abstains if none)."""
+    found = _LABEL.search(messages[-1]["content"])
+    if found is None:
+        return json.dumps(
+            {
+                "answer": "Not found.",
+                "answer_status": "insufficient_evidence",
+                "citation_labels": [],
+            }
+        )
+    return json.dumps(
+        {
+            "answer": "Authentication was prioritized. [1]",
+            "answer_status": "answered",
+            "citation_labels": [found.group(1)],
+        }
+    )
+
+
+def auto_reply(messages: list[dict[str, str]]) -> str:
+    """Answer rewrite prompts with a marked standalone question, everything else via cite_first."""
+    if "standalone_question" in messages[0]["content"]:
+        follow_up = messages[-1]["content"].rsplit("Follow-up question:", 1)[-1].strip()
+        return json.dumps({"standalone_question": f"standalone {follow_up}"})
+    return cite_first(messages)

@@ -61,3 +61,13 @@ def client(container: Container) -> Iterator[TestClient]:
     app = create_app(container.settings, lambda _settings: container)
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def fake_llm(container: Container):
+    """A scripted LLM installed into the shared test container (rewrite + cite-first replies)."""
+    from tests.fakes import FakeLLM, auto_reply
+
+    llm = FakeLLM([auto_reply] * 50)
+    container.llm = llm
+    return llm

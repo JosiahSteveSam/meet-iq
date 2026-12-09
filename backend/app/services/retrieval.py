@@ -4,6 +4,7 @@ Scope is enforced twice: Qdrant only searches the allowed meeting IDs, and every
 rechecked against SQLite so stale points or meetings that left `ready` are never returned.
 """
 
+from dataclasses import dataclass
 from typing import Literal
 
 from sqlalchemy import select
@@ -13,6 +14,12 @@ from app.models.tables import Chunk, Meeting
 from app.rag.fusion import RetrievedChunk, rrf_fuse
 
 RetrievalMode = Literal["hybrid", "dense", "sparse"]
+
+
+@dataclass(frozen=True)
+class RetrievalResult:
+    chunks: list[RetrievedChunk]
+    candidate_counts: dict[str, int]
 
 
 class RetrievalService:
@@ -36,10 +43,19 @@ class RetrievalService:
         meeting_ids: list[str],
         mode: RetrievalMode = "hybrid",
     ) -> list[RetrievedChunk]:
+        return self.search(dense_query, sparse_query, meeting_ids, mode).chunks
+
+    def search(
+        self,
+        dense_query: str,
+        sparse_query: str,
+        meeting_ids: list[str],
+        mode: RetrievalMode = "hybrid",
+    ) -> RetrievalResult:
         settings = self.c.settings
         allowed = self.ready_meeting_ids(meeting_ids)
         if not allowed:
-            return []
+            return RetrievalResult([], {"dense": 0, "sparse": 0, "valid": 0, "selected": 0})
 
         dense_hits: list[str] = []
         sparse_hits: list[str] = []
@@ -59,7 +75,7 @@ class RetrievalService:
         sparse_rank = {cid: i for i, cid in enumerate(sparse_valid, start=1)}
 
         fused = rrf_fuse([dense_valid, sparse_valid], k=settings.rrf_k)
-        return [
+        chunks = [
             RetrievedChunk(
                 chunk_id=cid,
                 meeting_id=owners[cid],
@@ -69,6 +85,13 @@ class RetrievalService:
             )
             for cid, score in fused[: settings.final_top_k]
         ]
+        counts = {
+            "dense": len(dense_hits),
+            "sparse": len(sparse_hits),
+            "valid": len(owners),
+            "selected": len(chunks),
+        }
+        return RetrievalResult(chunks, counts)
 
     def _valid_owners(self, chunk_ids: set[str], allowed: list[str]) -> dict[str, str]:
         """Map chunk IDs that still exist in SQL, in a ready in-scope meeting, to their meeting."""

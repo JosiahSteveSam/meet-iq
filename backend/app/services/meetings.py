@@ -354,9 +354,14 @@ class MeetingService:
                     .join(TranscriptTurn, TranscriptTurn.id == MessageCitation.turn_id)
                     .where(TranscriptTurn.meeting_id == meeting_id)
                 )
+                redacted = list(session.scalars(cited.distinct()))
+                # The whole answer is withdrawn, including citations into other meetings.
+                session.execute(
+                    delete(MessageCitation).where(MessageCitation.message_id.in_(redacted))
+                )
                 session.execute(
                     update(ChatMessage)
-                    .where(ChatMessage.id.in_(cited))
+                    .where(ChatMessage.id.in_(redacted))
                     .values(
                         status="redacted",
                         content=REDACTION_NOTICE,
