@@ -1,0 +1,40 @@
+[project]
+name = "meetiq-backend"
+version = "0.1.0"
+description = "MeetIQ backend: transcript ingestion, hybrid retrieval and grounded chat."
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.166.0",
+    "fastembed>=0.9.1",
+    "openai>=3.66.0",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.34",
+    "qdrant-client>=1.20.0",
+    "sqlalchemy>=2.1.10",
+    "tokenizers>=0.23.3",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not live and not models'"
+markers = [
+    "models: needs real FastEmbed models (downloads on first run)",
+    "live: calls the configured external LLM provider (explicit opt-in)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

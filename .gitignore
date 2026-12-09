@@ -41,3 +41,6 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Agent plan-execution workspace
+.superpowers/
