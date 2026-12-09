@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     data_dir: Path = Path("./data")
     sample_data_dir: Path = Path("./sample_data")
+    # Built SPA (frontend/dist) served by the API in the single-container deployment.
+    frontend_dist: Path | None = None
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
     # Derived from data_dir when unset, so tests and deployments only need DATA_DIR.
@@ -78,6 +80,8 @@ class Settings(BaseSettings):
             raise ValueError("CHUNK_TARGET_TOKENS must not exceed CHUNK_MAX_TOKENS")
         self.data_dir = _resolve(self.data_dir)
         self.sample_data_dir = _resolve(self.sample_data_dir)
+        if self.frontend_dist is not None:
+            self.frontend_dist = _resolve(self.frontend_dist)
         self.qdrant_path = _resolve(self.qdrant_path or self.data_dir / "vectors")
         self.embedding_cache_dir = _resolve(self.embedding_cache_dir or self.data_dir / "models")
         if self.database_url is None:

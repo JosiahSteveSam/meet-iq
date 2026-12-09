@@ -1,8 +1,10 @@
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app.api import chat, insights, meetings, system
 from app.core.container import Container, build_container
@@ -48,7 +50,27 @@ def create_app(
     app.include_router(meetings.router, prefix=API_PREFIX)
     app.include_router(insights.router, prefix=API_PREFIX)
     app.include_router(chat.router, prefix=API_PREFIX)
+    if settings.frontend_dist is not None:
+        _serve_frontend(app, settings.frontend_dist)
     return app
+
+
+def _serve_frontend(app: FastAPI, dist: Path) -> None:
+    """Serve the built SPA: real files when they exist inside dist, else index.html.
+
+    Registered after the API routers, so API paths keep their JSON errors.
+    """
+    root = dist.resolve()
+    index = root / "index.html"
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=404)
+        candidate = (root / path).resolve()
+        if candidate.is_relative_to(root) and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(index)
 
 
 def create_default_app() -> FastAPI:

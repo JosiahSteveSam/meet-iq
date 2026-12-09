@@ -1,0 +1,18 @@
+services:
+  meetiq:
+    build: .
+    image: meetiq:local
+    # Loopback only: the app has no authentication.
+    ports:
+      - "127.0.0.1:${MEETIQ_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Container paths win over host-relative values copied from .env.example.
+      DATA_DIR: /app/data
+      FRONTEND_DIST: /app/frontend/dist
+      CORS_ORIGINS: http://localhost:${MEETIQ_PORT:-8000},http://127.0.0.1:${MEETIQ_PORT:-8000}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

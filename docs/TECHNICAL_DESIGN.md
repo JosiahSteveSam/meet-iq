@@ -216,7 +216,7 @@ Default bind is loopback; CORS allows only configured local frontend origins. No
 
 ## 10. Development and operations
 
-Native target commands after dependency manifests exist: from `backend/`, `uv sync --locked`, `uv run alembic upgrade head`, `uv run uvicorn app.main:app --host 127.0.0.1 --reload`; from `frontend/`, `npm ci`, `npm run dev`. Use one backend process; ensure reload releases the prior index lock. Docker Compose target uses persistent mounts for DB, index and model cache, startup migrations before backend, loopback-published ports and a single worker. Do not embed secrets in images. CI runs lint, type checks and offline tests; real-model smoke/evaluation runs are opt-in. The implementation must validate these commands on a clean environment.
+Native target commands after dependency manifests exist: from `backend/`, `uv sync --locked`, `uv run alembic upgrade head`, `uv run uvicorn app.main:create_default_app --factory --host 127.0.0.1 --reload` (migrations also run at startup); from `frontend/`, `npm ci`, `npm run dev`. Use one backend process; ensure reload releases the prior index lock. Docker Compose target is one image (Node build stage, then Python runtime) whose API also serves the built SPA from `FRONTEND_DIST` with an SPA fallback that never shadows `/api`; it uses a persistent `./data` mount for DB, index and model cache, startup migrations, a loopback-published port (`MEETIQ_PORT`, default 8000) and a single worker. Do not embed secrets in images. CI runs lint, type checks and offline tests; real-model smoke/evaluation runs are opt-in. The implementation must validate these commands on a clean environment.
 
 ## 11. External implementation references
 
