@@ -92,7 +92,7 @@ All three were accurate. Terra was as good as Sol for half the price, and Luna n
 
 ## Testing
 
-For testing, I used pytest with multiple tests using fake LLM and transcription providers, so no paid API is needed (160 backend tests). The frontend has Vitest tests, and GitHub Actions runs lint, typecheck, tests and build on every push. The live test with the real model is opt-in: `uv run pytest -m live`.
+For testing, I used pytest with multiple tests using fake LLM and transcription providers, so no paid API is needed (161 backend tests). The frontend has Vitest tests, and GitHub Actions runs lint, typecheck, tests and build on every push. The live test with the real model is opt-in: `uv run pytest -m live`.
 
 ## Limitations
 
@@ -106,3 +106,19 @@ For testing, I used pytest with multiple tests using fake LLM and transcription 
 - A bigger corpus to tune RRF and top K, plus a re-ranker.
 - Speaker detection, and live captions via OpenAI's live transcription.
 - Streaming answers, multi-user support and login.
+
+## How I would productionize this
+
+Right now it is a single user local app, so to serve millions of people I would change these things:
+
+- **Database** – move from SQLite to Postgres, with each company's data separated (multi-tenant). SQLite is fine for one user but not for many users writing at the same time.
+- **Search index** – move from embedded Qdrant to a Qdrant cluster (or similar), split by tenant. SQL stays the source of truth, and I would keep the index in sync with an outbox table so it never goes stale.
+- **Background jobs** – right now indexing and transcription run inside the API process. At scale I would put them in a queue with separate workers, so they can retry and scale on their own.
+- **Embeddings** – run them as a separate service on GPUs with batching, instead of inside the API.
+- **Transcription** – hosted Whisper gets very expensive with millions of audio minutes, so I would self-host a speech model on GPUs and add speaker detection, so we don't need to label speakers manually.
+- **LLM** – add a gateway in front of the model with rate limits and budget per customer, caching, a fallback provider, and routing easy questions to a cheaper model.
+- **Users** – add login (SSO), organizations and roles, so people only see meetings they have access to. Also integrations with Zoom, Google Meet and Teams so meetings come in automatically instead of uploading files.
+- **Quality** – a bigger evaluation set that runs in CI on every prompt or model change, plus monitoring of real answers (feedback, citation clicks, how often it says not found).
+- **Monitoring and security** – tracing and dashboards for latency and cost per question, encryption, data retention and proper deletion (GDPR), and deploying on Kubernetes with autoscaling across zones.
+
+What I would keep the same is the core idea: hybrid retrieval, citations rebuilt on the server, SQL as the source of truth, and saying "not found" instead of guessing. Scaling changes the infrastructure, not how the answers are trusted.
