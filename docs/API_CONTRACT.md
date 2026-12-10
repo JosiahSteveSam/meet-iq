@@ -75,7 +75,7 @@ Database/vector store: `ok|unavailable`; embeddings: `ready|initializing|unavail
 ```json
 {
   "features": {"audio": false, "audio_upload": false, "retrieval_inspector": false},
-  "llm": {"configured": true, "model": "openai/gpt-oss-120b"},
+  "llm": {"configured": true, "model": "gpt-6.1-terra"},
   "limits": {
     "transcript_max_bytes": 2097152,
     "max_files": 5,

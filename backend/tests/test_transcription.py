@@ -76,8 +76,10 @@ def test_llm_key_is_reused_only_for_the_same_endpoint(tmp_path: Path) -> None:
     from app.core.container import build_transcriber
     from tests.conftest import make_settings
 
-    groq = "https://api.groq.com/openai/v1"
-    same = make_settings(tmp_path, audio_enabled=True, llm_api_key="k", llm_base_url=groq)
+    url = "https://provider.test/v1"
+    same = make_settings(
+        tmp_path, audio_enabled=True, llm_api_key="k", llm_base_url=url, transcription_base_url=url
+    )
     assert build_transcriber(same) is not None
     other = make_settings(
         tmp_path, audio_enabled=True, llm_api_key="k", llm_base_url="https://other.test/v1"

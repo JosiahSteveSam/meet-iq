@@ -18,9 +18,9 @@ Use a local-first modular monolith with a React client, a FastAPI process, canon
 | Dense embedding | FastEmbed/ONNX, `BAAI/bge-small-en-v1.5`, 384 dimensions |
 | Sparse embedding | FastEmbed `Qdrant/bm25`, Qdrant IDF modifier |
 | Fusion | Application-side one-based Reciprocal Rank Fusion (RRF) |
-| LLM | OpenAI-compatible adapter using OpenAI Python SDK; Groq by default |
-| Default model | `openai/gpt-oss-120b`; configurable alternative `openai/gpt-oss-20b` |
-| Audio extension | Browser MediaRecorder, Groq `whisper-large-v3-turbo` |
+| LLM | OpenAI-compatible adapter using OpenAI Python SDK; OpenAI by default, any compatible endpoint (for example Groq) via `LLM_BASE_URL` |
+| Default model | `gpt-6.1-terra`; configurable alternatives `gpt-6.2-sol` (more detail) and `gpt-6-luna` (lower cost) |
+| Audio extension | Browser MediaRecorder, OpenAI `whisper-1` (returns timestamped segments) |
 | Testing and lint | pytest, HTTPX, Ruff; ESLint, Prettier |
 | Operations | Structured logging, Docker Compose, GitHub Actions |
 
@@ -95,12 +95,12 @@ QDRANT_PATH=./data/vectors
 QDRANT_URL=http://localhost:6333
 QDRANT_COLLECTION=meetiq_chunks_v1
 LLM_PROVIDER=openai_compatible
-LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_BASE_URL=https://api.openai.com/v1
 LLM_API_KEY=
-LLM_MODEL=openai/gpt-oss-120b
-TRANSCRIPTION_BASE_URL=https://api.groq.com/openai/v1
+LLM_MODEL=gpt-6.1-terra
+TRANSCRIPTION_BASE_URL=https://api.openai.com/v1
 TRANSCRIPTION_API_KEY=
-TRANSCRIPTION_MODEL=whisper-large-v3-turbo
+TRANSCRIPTION_MODEL=whisper-1
 AUDIO_ENABLED=false
 DEBUG_RETRIEVAL=false
 EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
@@ -122,7 +122,7 @@ UPLOAD_MAX_BYTES=2097152
 AUDIO_MAX_BYTES=24000000
 ```
 
-If transcription key is absent, reuse the LLM key only when `LLM_BASE_URL` equals `TRANSCRIPTION_BASE_URL` (the Groq endpoint by default). Audio capability is available only if enabled, implemented and configured. The browser never supplies provider URLs, secrets or model overrides. Missing LLM credentials permit local import/retrieval but disable generation and insight requests. Validate numeric limits, path availability, embedding dimensions and index compatibility at startup. Configuration values are initial defaults, not measured optima.
+If transcription key is absent, reuse the LLM key only when `LLM_BASE_URL` equals `TRANSCRIPTION_BASE_URL` (the OpenAI endpoint by default). Audio capability is available only if enabled, implemented and configured. The browser never supplies provider URLs, secrets or model overrides. Missing LLM credentials permit local import/retrieval but disable generation and insight requests. Validate numeric limits, path availability, embedding dimensions and index compatibility at startup. Configuration values are initial defaults, not measured optima.
 
 ## 4. Provider contracts
 
@@ -204,7 +204,7 @@ Generate summary, topics, decisions, actions, blockers and open questions using 
 
 ## 7. Audio extension
 
-Use MediaRecorder with explicit consent and supported browser MIME selection. Upload one audio file within 24,000,000 bytes, validate supported media type/container and reject unsupported inputs. Accept WebM, MP4/M4A, WAV and MP3; detect support at runtime. Request Groq transcription with `verbose_json`, `timestamp_granularities=["segment"]` and English language. Normalize seconds to integer milliseconds; unknown speakers become `Unknown`. Return draft turns without creating a meeting. User edits and saves through JSON meeting creation. Remove temporary audio in `finally`; do not retain raw audio. No automatic diarization or background capture. Do not send audio until consent is confirmed.
+Use MediaRecorder with explicit consent and supported browser MIME selection. Upload one audio file within 24,000,000 bytes, validate supported media type/container and reject unsupported inputs. Accept WebM, MP4/M4A, WAV and MP3; detect support at runtime. Request transcription (OpenAI `whisper-1` by default) with `verbose_json`, `timestamp_granularities=["segment"]` and English language. Normalize seconds to integer milliseconds; unknown speakers become `Unknown`. Return draft turns without creating a meeting. User edits and saves through JSON meeting creation. Remove temporary audio in `finally`; do not retain raw audio. No automatic diarization or background capture. Do not send audio until consent is confirmed.
 
 ## 8. Reliability and concurrency
 
@@ -220,8 +220,9 @@ Native target commands after dependency manifests exist: from `backend/`, `uv sy
 
 ## 11. External implementation references
 
-- [Groq model catalog](https://console.groq.com/docs/models) and [OpenAI compatibility](https://console.groq.com/docs/openai)
-- [Groq speech to text](https://console.groq.com/docs/speech-to-text)
+- [OpenAI models](https://developers.openai.com/api/docs/models) and [pricing](https://developers.openai.com/api/docs/pricing)
+- [OpenAI speech to text](https://developers.openai.com/api/docs/guides/speech-to-text)
+- [Groq OpenAI compatibility](https://console.groq.com/docs/openai) (alternative endpoint)
 - [FastEmbed](https://qdrant.tech/documentation/embeddings/fastembed/) and [BGE model card](https://huggingface.co/BAAI/bge-small-en-v1.5)
 - [Qdrant hybrid queries](https://qdrant.tech/documentation/search/hybrid-queries/) and [BM25 hybrid setup](https://qdrant.tech/course/beginners/module-3/hybrid-search-in-qdrant/)
 - [RRF paper](https://doi.org/10.1145/1571941.1572114)

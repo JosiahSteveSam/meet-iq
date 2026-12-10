@@ -30,19 +30,19 @@ class Settings(BaseSettings):
     qdrant_collection: str = "meetiq_chunks_v1"
     embedding_cache_dir: Path | None = None
 
-    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_base_url: str = "https://api.openai.com/v1"
     llm_api_key: SecretStr | None = None
-    llm_model: str = "openai/gpt-oss-120b"
+    llm_model: str = "gpt-6.1-terra"
     llm_max_output_tokens: PositiveInt = 1000
     llm_timeout_seconds: PositiveInt = 45
-    # gpt-oss reasoning tokens count against the output budget; low keeps JSON from truncating.
+    # Reasoning tokens count against the output budget; low keeps JSON from truncating.
     llm_reasoning_effort: Literal["low", "medium", "high"] | None = "low"
 
     audio_enabled: bool = False
-    transcription_base_url: str = "https://api.groq.com/openai/v1"
+    transcription_base_url: str = "https://api.openai.com/v1"
     # When unset, the LLM key is reused only if the LLM points at the same endpoint.
     transcription_api_key: SecretStr | None = None
-    transcription_model: str = "whisper-large-v3-turbo"
+    transcription_model: str = "whisper-1"
     transcription_timeout_seconds: PositiveInt = 120
     audio_max_bytes: PositiveInt = 24_000_000
     debug_retrieval: bool = False

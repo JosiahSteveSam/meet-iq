@@ -131,4 +131,13 @@ def test_build_llm_only_with_key(tmp_path):
 
     assert build_llm(make_settings(tmp_path)) is None
     llm = build_llm(make_settings(tmp_path, llm_api_key=API_KEY))
-    assert isinstance(llm, OpenAICompatibleLLM) and llm.model_id == "openai/gpt-oss-120b"
+    assert isinstance(llm, OpenAICompatibleLLM) and llm.model_id == "gpt-6.1-terra"
+
+
+def test_default_providers_are_openai(tmp_path):
+    from tests.conftest import make_settings
+
+    s = make_settings(tmp_path)
+    assert s.llm_base_url == s.transcription_base_url == "https://api.openai.com/v1"
+    # whisper-1 is the OpenAI speech model that returns timestamped verbose_json segments.
+    assert (s.llm_model, s.transcription_model) == ("gpt-6.1-terra", "whisper-1")

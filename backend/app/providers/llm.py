@@ -1,4 +1,4 @@
-"""OpenAI-compatible chat adapter (Groq by default). The only module that touches the SDK.
+"""OpenAI-compatible chat adapter (OpenAI by default). The only module that touches the SDK.
 
 Provider errors are mapped to safe application errors: the provider's response body and the API
 key never reach error messages or logs.

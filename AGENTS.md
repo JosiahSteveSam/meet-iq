@@ -23,7 +23,7 @@ These documents describe intended behavior, not proof of implementation. If two 
 ## Architectural rules
 
 - Keep the backend a modular monolith. API routers are thin; services orchestrate workflows; repositories own storage; RAG algorithms remain framework-independent; provider adapters own SDK calls.
-- No direct Groq SDK/client call from meeting/chat/RAG business logic. Use injected LLM, dense/sparse embedding and transcription interfaces. No provider-specific response objects outside adapters.
+- No direct provider (OpenAI/Groq) SDK/client call from meeting/chat/RAG business logic. Use injected LLM, dense/sparse embedding and transcription interfaces. No provider-specific response objects outside adapters.
 - SQLite is canonical. Qdrant is derived and rebuildable. Never trust vector payload as source content. Enforce active meeting/generation pair filters on both retrieval paths and recheck SQL.
 - Keep hybrid retrieval as dense + BM25 + deterministic app-side one-based RRF. Do not replace it with dense-only search or an untested framework. Retrieval changes require evaluation against baseline.
 - Preserve source turn IDs, timestamps and Unicode spans. Verify model-supplied citation labels against assembled evidence; reconstruct excerpts server-side. Do not invent metadata or facts.

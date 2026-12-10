@@ -15,7 +15,7 @@ Verify deterministic behavior independently of model behavior, then evaluate ret
 | Unit | pytest | No network; pure functions, fake providers |
 | Integration | pytest + HTTPX ASGI client/lifespan | Temporary SQLite and Qdrant local; deterministic embeddings/model fakes |
 | Search compatibility | pytest marked `models` | Real cached FastEmbed models and pinned Qdrant client |
-| Live AI smoke | pytest marked `live` | Explicit opt-in; configured Groq or alternate provider |
+| Live AI smoke | pytest marked `live` | Explicit opt-in; configured OpenAI or alternate OpenAI-compatible provider |
 | Retrieval evaluation | `evals/` runner | Real embeddings, deterministic fixture corpus; no paid LLM required for retrieval |
 | Answer evaluation | `evals/` runner and manual rubric | Explicit live generation, actual model/settings recorded |
 | Browser flow | Manual smoke; automated browser tests optional | Local running app, fake or configured provider |
@@ -36,7 +36,7 @@ Use isolated temporary data directories and initialize a unique index per test p
 | U08 | Insights | Missing owner/deadline, ambiguous relative date, proposed vs agreed, reversed decision, coverage/deduplication, invalid turn IDs |
 | U09 | Provider contracts | Structured output capability, malformed JSON/repair, timeout, 429, auth error, retry cap, no raw provider errors |
 | U10 | Audio normalization | Seconds to ms, nullable durations, unknown speakers, empty transcript, invalid segments |
-| U11 | Settings | Missing key, invalid path/budget, Groq-only key reuse, feature flags and secret redaction |
+| U11 | Settings | Missing key, invalid path/budget, same-endpoint-only key reuse, feature flags and secret redaction |
 
 RRF fixture: document A ranks (1,3); B (2,none); C (3,1). At k=60, A and C tie; stable UUID ordering decides the order. B ranks lower. Do not use raw similarity values for fusion tests.
 

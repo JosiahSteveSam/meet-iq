@@ -1,4 +1,4 @@
-"""OpenAI-compatible speech-to-text adapter (Groq Whisper by default). Only SDK touchpoint."""
+"""OpenAI-compatible speech-to-text adapter (OpenAI whisper-1 by default). Only SDK touchpoint."""
 
 from pathlib import Path
 from typing import Any
