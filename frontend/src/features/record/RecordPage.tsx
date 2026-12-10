@@ -26,7 +26,6 @@ function extensionFor(mime: string): string {
 export function RecordPage() {
   const config = useConfig()
   const [title, setTitle] = useState('')
-  const [consent, setConsent] = useState(false)
   const [recording, setRecording] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [micError, setMicError] = useState<string | null>(null)
@@ -166,14 +165,14 @@ export function RecordPage() {
           <h1 className="mt-2 text-[30px] font-bold tracking-tight">Record meeting</h1>
           <p className="mt-1.5 text-muted">Record microphone audio, then review the transcript before saving.</p>
         </div>
-        <label className={`btn-secondary ${!consent || recording || busy ? 'pointer-events-none opacity-50' : 'cursor-pointer'}`}>
+        <label className={`btn-secondary ${recording || busy ? 'pointer-events-none opacity-50' : 'cursor-pointer'}`}>
           <Upload className="size-4" aria-hidden />
           Import audio
           <input
             type="file"
             accept=".webm,.mp4,.m4a,.wav,.mp3,audio/*"
             className="sr-only"
-            disabled={!consent || recording || busy}
+            disabled={recording || busy}
             onChange={(e) => {
               const file = e.target.files?.[0]
               e.target.value = ''
@@ -216,13 +215,21 @@ export function RecordPage() {
               </button>
             </>
           ) : (
-            <button type="button" className="btn-primary" disabled={!consent || busy} onClick={() => void start()}>
+            <button type="button" className="btn-primary" disabled={busy} onClick={() => void start()}>
               <Mic className="size-4" aria-hidden />
               Start recording
             </button>
           )}
         </div>
-        <p className="mt-3 text-xs text-muted">
+        {/* Pressing Start or Import is the consent action, so the terms sit right beside them. */}
+        <p className="mt-3 flex max-w-md items-start gap-1.5 text-left text-xs text-muted">
+          <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />
+          <span>
+            Only record with permission from everyone being recorded. Audio is sent to the transcription provider
+            and deleted right after; nothing is saved until you review the draft.
+          </span>
+        </p>
+        <p className="mt-2 text-xs text-muted">
           Transcription begins after recording stops. Audio files up to {maxMb} MB: WebM, MP4/M4A, WAV or MP3.
         </p>
         {micError && <p role="alert" className="mt-3 text-[13px] text-danger">{micError}</p>}
@@ -251,20 +258,6 @@ export function RecordPage() {
         )}
       </section>
 
-      <section className="mt-4 flex gap-3 rounded-xl border border-line bg-accent-soft/50 px-5 py-4">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <div>
-          <p className="font-semibold">Recording consent</p>
-          <label className="mt-1 flex items-start gap-2">
-            <input type="checkbox" className="mt-1" checked={consent} disabled={recording} onChange={(e) => setConsent(e.target.checked)} />
-            <span>I have permission from the participants to record and process this conversation.</span>
-          </label>
-          <p className="mt-1 text-[13px] text-muted">
-            Audio is sent to the configured transcription provider and deleted from this workspace right after
-            transcription. Nothing is saved until you review and save the draft.
-          </p>
-        </div>
-      </section>
     </div>
   )
 }

@@ -68,14 +68,12 @@ function renderPage() {
   )
 }
 
-const consent = () => fireEvent.click(screen.getByRole('checkbox'))
 const importFile = (file: File) =>
   fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [file] } })
 
 it('leaving the page mid-recording does not upload the audio', async () => {
   const transcribe = vi.spyOn(api, 'transcribeAudio')
   const view = renderPage()
-  consent()
   await act(async () => fireEvent.click(screen.getByRole('button', { name: /start recording/i })))
   expect(recorders).toHaveLength(1)
   view.unmount()
@@ -89,7 +87,6 @@ it('a failed import can be retried with the same file', async () => {
     .mockRejectedValueOnce(new ApiError(429, { code: 'PROVIDER_RATE_LIMITED', message: 'Rate limited', retryable: true }, null))
     .mockResolvedValueOnce({ language: 'en', duration_ms: 1000, turns: [{ speaker: 'Unknown', start_ms: 0, end_ms: 1000, text: 'hi' }] })
   renderPage()
-  consent()
   const file = new File(['RIFF'], 'clip.wav', { type: 'audio/wav' })
   importFile(file)
   const retry = await screen.findByRole('button', { name: /retry transcription/i })
@@ -104,7 +101,6 @@ it('a failed import can be retried with the same file', async () => {
 it('an oversize import is rejected before upload', async () => {
   const transcribe = vi.spyOn(api, 'transcribeAudio')
   renderPage()
-  consent()
   importFile(new File([new Uint8Array(1_000_001)], 'long.mp3', { type: 'audio/mpeg' }))
   await screen.findByText(/larger than the 1 MB limit/i)
   expect(transcribe).not.toHaveBeenCalled()
@@ -115,7 +111,6 @@ it('an unsupported file offers no retry or download', async () => {
     new ApiError(415, { code: 'UNSUPPORTED_MEDIA', message: 'Use a WebM, MP4/M4A, WAV or MP3 audio file.', retryable: false }, null),
   )
   renderPage()
-  consent()
   importFile(new File(['not audio'], 'fake.webm', { type: 'audio/webm' }))
   await screen.findByText(/Use a WebM/)
   expect(screen.queryByRole('button', { name: /retry transcription/i })).toBeNull()
@@ -127,9 +122,16 @@ it('a failed recording can be downloaded so the audio is not lost', async () => 
     new ApiError(429, { code: 'PROVIDER_RATE_LIMITED', message: 'Rate limited', retryable: true }, null),
   )
   renderPage()
-  consent()
   await act(async () => fireEvent.click(screen.getByRole('button', { name: /start recording/i })))
   await act(async () => fireEvent.click(screen.getByRole('button', { name: /stop/i })))
   expect(await screen.findByRole('link', { name: /download recording/i })).toBeTruthy()
   expect(screen.getByRole('button', { name: /retry transcription/i })).toBeTruthy()
+})
+
+it('recording needs no checkbox: pressing Start or Import is the consent, stated beside them', () => {
+  renderPage()
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  expect((screen.getByRole('button', { name: /start recording/i }) as HTMLButtonElement).disabled).toBe(false)
+  expect((document.querySelector('input[type=file]') as HTMLInputElement).disabled).toBe(false)
+  expect(screen.getByText(/permission from everyone being recorded/i)).toBeTruthy()
 })

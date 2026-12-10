@@ -220,7 +220,7 @@ No body. Ready meeting and configured LLM required. Set generating, then return 
 
 ### POST /audio/transcribe
 
-Multipart `file` (one supported audio file: WebM, MP4/M4A, WAV or MP3, <=24,000,000 bytes), `consent` boolean required true. Validate type/container; no silent recording. Returns a draft, not a meeting:
+Multipart `file` (one supported audio file: WebM, MP4/M4A, WAV or MP3, <=24,000,000 bytes), `consent` boolean required true; the client sends it only after the user presses Start recording or Import audio beside the consent notice. Validate type/container; no silent recording. Returns a draft, not a meeting:
 
 ```json
 {
