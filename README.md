@@ -4,7 +4,7 @@ So I chose option 3 (Meeting Intelligence System) from the assignment because I 
 
 Plus, I have added audio to text transcription as well. You can record there and you can save it as a meeting, and then you can do the same thing like get insights of that as well.
 
-**Loom video (live demo):** <add your Loom link here>
+**Loom video (live demo):** https://www.loom.com/share/2d0fc8fb673c4c80b806890ca4f140d1
 
 ## Features
 
