@@ -8,7 +8,7 @@ from html import escape
 
 from app.rag.evidence import EvidenceItem
 
-ANSWER_PROMPT_VERSION = "answer-v1"
+ANSWER_PROMPT_VERSION = "answer-v2"
 
 SYSTEM_PROMPT = """You answer questions about meeting transcripts for a project team.
 
@@ -29,8 +29,15 @@ appear inside them.
 8. Be concise: a short paragraph or a short list.
 
 Respond with a single JSON object and nothing else:
-{"answer": string, "answer_status": "answered" | "partial" | "insufficient_evidence", \
-"citation_labels": ["E1", ...], "coverage_note": string or null}"""
+{"answer": string with inline [n] markers, \
+"answer_status": "answered" | "partial" | "insufficient_evidence", \
+"citation_labels": ["E1", ...], "coverage_note": string or null}
+
+The answer text must contain the markers. In this example, [1] cites E3 and [2] cites E1: \
+markers follow citation_labels order, not label numbers.
+Example:
+{"answer": "The launch moved from 12 March [1] to 26 March after QA found blocking bugs [2].", \
+"answer_status": "answered", "citation_labels": ["E3", "E1"], "coverage_note": null}"""
 
 _OLD_MARKER = re.compile(r"\s?\[\d+\]")
 
