@@ -54,12 +54,32 @@ def test_insights_transcript_cannot_close_or_forge_block():
     assert user.count("<transcript>") == 1 and user.count("</transcript>") == 1
 
 
+def _prompt_examples() -> dict[str, str]:
+    import re
+
+    from app.prompts.answer import SYSTEM_PROMPT
+
+    return dict(re.findall(r"^Example \(([^)]+)\): (\{.*\})$", SYSTEM_PROMPT, re.MULTILINE))
+
+
 def test_prompt_example_answer_passes_the_citation_validator():
     # Models copy the template; an example without [n] markers made every live first attempt fail.
-    from app.prompts.answer import SYSTEM_PROMPT
     from app.rag.citations import validate_answer
 
-    example = SYSTEM_PROMPT[SYSTEM_PROMPT.rindex("Example:") + len("Example:") :].strip()
-    answer, citations = validate_answer(example, [item("E1"), item("E2"), item("E3")])
+    answer, citations = validate_answer(
+        _prompt_examples()["answered"], [item("E1"), item("E2"), item("E3")]
+    )
     assert answer.answer_status == "answered"
     assert len(citations) >= 2
+
+
+def test_prompt_not_found_example_has_no_citations():
+    # Without this example, off-topic questions got an unrelated cited sentence ("the kickoff
+    # concerns the Atlas portal [1]") because the rules ask for every label to be cited.
+    from app.rag.citations import validate_answer
+
+    example = _prompt_examples()["not found"]
+    answer, citations = validate_answer(example, [item("E1"), item("E2")])
+    assert answer.answer_status == "insufficient_evidence"
+    assert citations == []
+    assert "[" not in answer.answer
