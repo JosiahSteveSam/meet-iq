@@ -83,7 +83,7 @@ function Conversation({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 min-w-0 flex-1">
       <section className="flex min-w-0 flex-1 flex-col" aria-label="Conversation">
         <header className="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
           <div className="min-w-0">

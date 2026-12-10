@@ -83,7 +83,7 @@ it('leaving the page mid-recording does not upload the audio', async () => {
   expect(transcribe).not.toHaveBeenCalled()
 })
 
-it('a failed transcription keeps the audio for retry and download', async () => {
+it('a failed import can be retried with the same file', async () => {
   const transcribe = vi
     .spyOn(api, 'transcribeAudio')
     .mockRejectedValueOnce(new ApiError(429, { code: 'PROVIDER_RATE_LIMITED', message: 'Rate limited', retryable: true }, null))
@@ -93,7 +93,8 @@ it('a failed transcription keeps the audio for retry and download', async () => 
   const file = new File(['RIFF'], 'clip.wav', { type: 'audio/wav' })
   importFile(file)
   const retry = await screen.findByRole('button', { name: /retry transcription/i })
-  expect(screen.getByRole('link', { name: /download recording/i })).toBeTruthy()
+  // The user already has an imported file; only in-browser recordings need a download.
+  expect(screen.queryByRole('link', { name: /download recording/i })).toBeNull()
   fireEvent.click(retry)
   await waitFor(() => expect(transcribe).toHaveBeenCalledTimes(2))
   expect(transcribe.mock.calls[1][0]).toBe(file)
@@ -107,4 +108,28 @@ it('an oversize import is rejected before upload', async () => {
   importFile(new File([new Uint8Array(1_000_001)], 'long.mp3', { type: 'audio/mpeg' }))
   await screen.findByText(/larger than the 1 MB limit/i)
   expect(transcribe).not.toHaveBeenCalled()
+})
+
+it('an unsupported file offers no retry or download', async () => {
+  vi.spyOn(api, 'transcribeAudio').mockRejectedValueOnce(
+    new ApiError(415, { code: 'UNSUPPORTED_MEDIA', message: 'Use a WebM, MP4/M4A, WAV or MP3 audio file.', retryable: false }, null),
+  )
+  renderPage()
+  consent()
+  importFile(new File(['not audio'], 'fake.webm', { type: 'audio/webm' }))
+  await screen.findByText(/Use a WebM/)
+  expect(screen.queryByRole('button', { name: /retry transcription/i })).toBeNull()
+  expect(screen.queryByRole('link', { name: /download recording/i })).toBeNull()
+})
+
+it('a failed recording can be downloaded so the audio is not lost', async () => {
+  vi.spyOn(api, 'transcribeAudio').mockRejectedValueOnce(
+    new ApiError(429, { code: 'PROVIDER_RATE_LIMITED', message: 'Rate limited', retryable: true }, null),
+  )
+  renderPage()
+  consent()
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: /start recording/i })))
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: /stop/i })))
+  expect(await screen.findByRole('link', { name: /download recording/i })).toBeTruthy()
+  expect(screen.getByRole('button', { name: /retry transcription/i })).toBeTruthy()
 })

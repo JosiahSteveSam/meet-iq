@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { Download, Loader2, Mic, RotateCw, ShieldCheck, Square, Trash2, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, type TranscriptDraft } from '../../api/client'
+import { api, ApiError, type TranscriptDraft } from '../../api/client'
 import { useConfig } from '../../api/queries'
 import { EmptyState, ErrorState, Loading } from '../../components/States'
 import { formatMs } from '../../lib/format'
@@ -56,6 +56,9 @@ export function RecordPage() {
     setSource(next)
     transcribe.mutate(next)
   }
+  // Network failures (no ApiError) and provider errors marked retryable can succeed on a retry.
+  const canRetry =
+    transcribe.isError && (!(transcribe.error instanceof ApiError) || transcribe.error.retryable)
   const downloadUrl = useMemo(() => (source ? URL.createObjectURL(source.blob) : null), [source])
   useEffect(() => () => {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl)
@@ -227,16 +230,21 @@ export function RecordPage() {
         {transcribe.isError && (
           <div className="mt-4 w-full text-left">
             <ErrorState error={transcribe.error} title="Transcription failed" />
-            {source && downloadUrl && (
+            {source && (canRetry || source.kind === 'recorded') && (
               <div className="mt-3 flex justify-center gap-2">
-                <button type="button" className="btn-primary" onClick={() => send(source)}>
-                  <RotateCw className="size-4" aria-hidden />
-                  Retry transcription
-                </button>
-                <a className="btn-secondary" href={downloadUrl} download={source.filename}>
-                  <Download className="size-4" aria-hidden />
-                  Download recording
-                </a>
+                {canRetry && (
+                  <button type="button" className="btn-primary" onClick={() => send(source)}>
+                    <RotateCw className="size-4" aria-hidden />
+                    Retry transcription
+                  </button>
+                )}
+                {/* An imported file is already on the user's disk; only a recording can be lost. */}
+                {source.kind === 'recorded' && downloadUrl && (
+                  <a className="btn-secondary" href={downloadUrl} download={source.filename}>
+                    <Download className="size-4" aria-hidden />
+                    Download recording
+                  </a>
+                )}
               </div>
             )}
           </div>

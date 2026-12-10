@@ -17,7 +17,7 @@ export function EvidencePanel({
   }, [activeNumber])
 
   return (
-    <aside className="hidden w-[320px] shrink-0 flex-col border-l lg:flex border-line bg-canvas" aria-labelledby="sources-heading">
+    <aside className="hidden w-[320px] shrink-0 flex-col border-l border-line bg-canvas xl:flex" aria-labelledby="sources-heading">
       <div className="px-5 pb-3 pt-6">
         <h2 id="sources-heading" className="text-[17px] font-semibold">
           Sources <span className="text-muted">{citations.length}</span>

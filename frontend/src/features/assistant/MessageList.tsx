@@ -126,7 +126,7 @@ function AssistantMessage({
       )}
       {message.citations.length > 0 && (
         // Narrow screens hide the sources panel, so list the sources inline.
-        <ol className="mt-2 flex flex-col gap-1 text-xs lg:hidden">
+        <ol className="mt-2 flex flex-col gap-1 text-xs xl:hidden">
           {message.citations.map((c) => (
             <li key={c.number}>
               <Link className="text-accent" to={`/meetings/${c.meeting_id}?turn=${c.turn_id}`}>
